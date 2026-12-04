@@ -2,553 +2,519 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0b0d17">
-<meta name="description" content="TFT Set 19 Prismatic Tour scouter: track contested traits and champions, browse every trait breakpoint and champion.">
-<title>TFT Scouter · Set 19</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1530">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scouter">
+<meta name="description" content="TFT Set 19 Prismatic Tour lobby scouter: tally which traits and champions your opponents are on, spot open lanes, peek breakpoints.">
+<title>Prismatic Scouter · TFT Set 19</title>
 <link rel="icon" href="favicon.ico">
+<link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("fonts/bricolage-grotesque-latin.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+  }
   :root {
-    --bg: #0b0d17;
-    --panel: #12152a;
-    --panel-2: #191d38;
-    --line: #262b52;
-    --text: #eef0ff;
-    --muted: #8f95c2;
-    --accent: #7c5cff;
-    --accent-2: #2de2e6;
-    --open: #34d399;
-    --c1: #fbbf24;
-    --c2: #fb923c;
-    --c3: #f43f5e;
-    --cost1: #9aa4b5; --cost2: #22c55e; --cost3: #3b82f6; --cost4: #a855f7; --cost5: #f59e0b;
-    --cost7: linear-gradient(135deg, #ff6ad5, #c774e8, #ad8cff, #8795e8, #94d0ff, #7ff0c3);
-    --radius: 12px;
+    --ground: #efeaf8;
+    --card: #fbf9ff;
+    --card-line: #e0d8f0;
+    --ink: #1d1530;
+    --ink-2: #2e2447;
+    --ink-3: #3d3160;
+    --muted: #675d86;
+    --on-ink: #f6f2ff;
+    --on-ink-muted: #b3a8d6;
+    --pink: #ff7ad9; --gold: #ffd36e; --mint: #7affc8; --sky: #7ab8ff; --violet: #c18bff;
+    --foil: conic-gradient(from 200deg at 28% 18%, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink));
+    --cost1: #8a8fa3; --cost2: #2fa36b; --cost3: #2f7fe0; --cost4: #a14fe0; --cost5: #e39b12;
+    --r: 16px;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    --header-h: 64px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    background: radial-gradient(1200px 600px at 10% -10%, #1d1546 0%, transparent 60%),
-                radial-gradient(900px 500px at 110% 0%, #0d2b3c 0%, transparent 55%), var(--bg);
-    background-attachment: fixed;
-    color: var(--text);
-    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--ground);
+    color: var(--ink);
+    font: 500 15px/1.4 "Bricolage Grotesque", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overflow: hidden;
   }
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-  img { display: block; }
+  ::selection { background: var(--violet); color: var(--ink); }
+  button, input { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 10px; }
+  header :focus-visible { outline-color: var(--sky); }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
-  /* ---------- Header ---------- */
+  /* ---------- app shell ---------- */
+  .app { height: 100dvh; display: grid; grid-template-rows: var(--header-h) 1fr; }
   header {
-    position: sticky; top: 0; z-index: 20;
-    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-    padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
-    background: rgba(11, 13, 23, .85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 14px;
+    padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+    background: var(--ink); color: var(--on-ink);
   }
-  .brand { display: flex; align-items: baseline; gap: 10px; }
-  .brand h1 { font-size: 18px; letter-spacing: .5px; }
-  .brand h1 span { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .brand small { color: var(--muted); font-size: 12px; }
-  nav.tabs { display: flex; gap: 4px; background: var(--panel); padding: 4px; border-radius: 10px; border: 1px solid var(--line); }
-  nav.tabs button { padding: 6px 14px; border-radius: 7px; color: var(--muted); font-weight: 600; }
-  nav.tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
-  .header-actions { margin-left: auto; display: flex; gap: 8px; }
-  .btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; font-size: 13px; }
-  .btn:hover { border-color: var(--accent); }
-  .btn:disabled { opacity: .4; cursor: default; border-color: var(--line); }
-  .btn.danger:hover { border-color: var(--c3); color: var(--c3); }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; }
+  .mark .foil-chip { width: 26px; height: 34px; border-radius: 6px; background: var(--foil); position: relative; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .mark .foil-chip::before { content: ""; position: absolute; top: 4px; left: 50%; width: 10px; height: 3px; margin-left: -5px; border-radius: 2px; background: var(--ink); }
+  .mark small { display: block; font-size: 12px; font-weight: 600; color: var(--on-ink-muted); letter-spacing: .04em; }
+  .seg { display: flex; background: var(--ink-2); border-radius: 999px; padding: 4px; }
+  .seg button { min-height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 700; color: var(--on-ink-muted); transition: background .25s var(--ease), color .25s; }
+  .seg button[aria-pressed="true"] { background: var(--on-ink); color: var(--ink); }
+  .search { display: flex; align-items: center; gap: 8px; flex: 0 1 240px; min-width: 120px; height: 44px; padding: 0 14px; border-radius: 999px; background: var(--ink-2); color: var(--on-ink-muted); }
+  .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--on-ink); font-weight: 600; }
+  .search input::placeholder { color: var(--on-ink-muted); }
+  .search:focus-within { box-shadow: 0 0 0 2px var(--sky); }
+  .actions { margin-left: auto; display: flex; gap: 8px; }
+  .pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--ink-2); font-weight: 700; color: var(--on-ink); transition: background .2s, opacity .2s; }
+  .pill:active { background: var(--ink-3); }
+  .pill:disabled { opacity: .4; cursor: default; }
+  .pill.light { background: var(--on-ink); color: var(--ink); }
 
-  main { max-width: 1440px; margin: 0 auto; padding: 16px; }
-  .view[hidden] { display: none !important; }
+  .stage { display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
+  .board-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px 40px max(18px, env(safe-area-inset-left)); -webkit-overflow-scrolling: touch; }
 
-  /* ---------- Toolbar ---------- */
-  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-  .search { flex: 1 1 200px; max-width: 320px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; }
-  .search:focus { outline: none; border-color: var(--accent); }
-  .seg { display: flex; gap: 4px; background: var(--panel); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
-  .seg button { padding: 5px 11px; border-radius: 6px; color: var(--muted); font-weight: 600; font-size: 13px; }
-  .seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
-  .hint { color: var(--muted); font-size: 12px; }
-  kbd { font: 11px ui-monospace, monospace; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+  /* ---------- groups ---------- */
+  .group-h { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 10px; }
+  .group-h:first-child { margin-top: 0; }
+  .group-h h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .group-h span { color: var(--muted); font-weight: 600; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 10px; }
 
-  /* ---------- Scout layout ---------- */
-  .scout { display: grid; grid-template-columns: 1fr 360px; gap: 16px; align-items: start; }
-  @media (max-width: 960px) { .scout { grid-template-columns: 1fr; } }
-  .group-title { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
-  .group-title:first-child { margin-top: 0; }
-  .group-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  details.group > summary { list-style: none; cursor: pointer; }
-  details.group > summary::-webkit-details-marker { display: none; }
-  details.group > summary .group-title::before { content: "▸"; }
-  details.group[open] > summary .group-title::before { content: "▾"; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
-  .grid.champs { grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); }
-
-  .tile {
-    position: relative; display: flex; align-items: center; gap: 10px; text-align: left;
-    padding: 9px 10px; min-height: 58px; border-radius: var(--radius);
-    background: var(--panel); border: 1px solid var(--line);
-    touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-    transition: transform .08s, border-color .15s, background .15s;
+  /* ---------- the pass ---------- */
+  .pass {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr; grid-template-areas: "art art" "nm nm" "bp ct"; column-gap: 6px;
+    min-height: 112px; padding: 16px 12px 10px; border-radius: var(--r); text-align: left;
+    background: var(--card); border: 1.5px solid var(--card-line);
+    box-shadow: 0 1px 0 rgba(29,21,48,.06), 0 6px 14px -10px rgba(29,21,48,.35);
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    transition: transform .18s var(--ease), border-color .3s, box-shadow .3s;
   }
-  .tile:hover { border-color: #3a4180; }
-  .tile.pressed { transform: scale(.97); }
-  .tile:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-  .tile .ico { width: 34px; height: 34px; flex-shrink: 0; }
-  .tile .meta { min-width: 0; flex: 1; }
-  .tile .name, .tile .sub { display: block; }
-  .tile .name { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .sub { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .count {
-    min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px; display: grid; place-items: center;
-    font-weight: 800; background: var(--panel-2); color: var(--muted); flex-shrink: 0;
+  .pass::before { /* lanyard slot */
+    content: ""; position: absolute; top: 6px; left: 50%; width: 30px; height: 6px; margin-left: -15px;
+    border-radius: 3px; background: var(--ground); box-shadow: inset 0 1px 2px rgba(29,21,48,.25); z-index: 2;
   }
-  .tile .info { position: absolute; top: 3px; right: 4px; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; color: var(--muted); display: grid; place-items: center; opacity: 0; }
-  .tile:hover .info, .tile:focus-within .info { opacity: 1; }
-  @media (hover: none) { .tile .info { opacity: .7; } }
-  .tile[data-level="1"] { border-color: color-mix(in srgb, var(--c1) 55%, var(--line)); }
-  .tile[data-level="1"] .count { background: color-mix(in srgb, var(--c1) 22%, transparent); color: var(--c1); }
-  .tile[data-level="2"] { border-color: color-mix(in srgb, var(--c2) 60%, var(--line)); background: color-mix(in srgb, var(--c2) 7%, var(--panel)); }
-  .tile[data-level="2"] .count { background: color-mix(in srgb, var(--c2) 25%, transparent); color: var(--c2); }
-  .tile[data-level="3"] { border-color: var(--c3); background: color-mix(in srgb, var(--c3) 10%, var(--panel)); }
-  .tile[data-level="3"] .count { background: var(--c3); color: #fff; }
-  .tile.hidden { display: none; }
+  .pass .sheen { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%); transform: translateX(-110%); }
+  .pass.sweep .sheen { animation: sweep .5s var(--ease); }
+  @keyframes sweep { to { transform: translateX(110%); } }
+  .pass.pressed { transform: scale(.96); }
+  .pass .ico { grid-area: art; width: 32px; height: 32px; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+  .pass .nm { grid-area: nm; margin-top: 8px; font-weight: 800; font-size: 17px; line-height: 1.1; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pass .bp { grid-area: bp; align-self: end; font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .pass[data-level="2"] .bp, .pass[data-level="3"] .bp { color: var(--ink-3); }
+  .pass .stamp { position: absolute; top: 16px; left: 8px; z-index: 2; pointer-events: none; visibility: hidden; font-size: 12px; font-weight: 800; letter-spacing: .06em; padding: 3px 7px; border-radius: 7px; background: var(--ink); color: var(--on-ink); border: 2px solid var(--on-ink); box-shadow: 0 0 0 1.5px var(--ink); transform: rotate(-6deg); }
+  .pass[data-level="3"] .stamp { visibility: visible; animation: stamp .32s var(--ease) both; }
+  @keyframes stamp { from { opacity: 0; transform: rotate(-14deg) scale(1.8); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+  .pass .ct { grid-area: ct; align-self: end; margin-top: 4px; font-size: 34px; font-weight: 800; line-height: .9; letter-spacing: -.03em; }
+  .pass .ct small { font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: 0; margin-left: 2px; }
+  .pass[data-level="0"] .ct { color: #8a80a8; }
+  .pass .hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .pass .hit:focus-visible { outline-offset: -3px; }
+  .pass .peek { position: absolute; top: 8px; right: 6px; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); z-index: 3; }
+  .pass .peek:active { background: rgba(29,21,48,.08); }
+  .pass .hold { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--ink); z-index: 3; }
+  .pass.holding .hold { width: 100%; transition: width .45s linear; }
+  .pass.hidden { display: none; }
 
-  /* champion portrait with cost frame */
-  .portrait { position: relative; flex-shrink: 0; width: 40px; height: 40px; border-radius: 9px; padding: 2px; background: var(--cost-color, var(--cost1)); }
-  .portrait img { width: 100%; height: 100%; border-radius: 7px; object-fit: cover; background: #000; }
-  .portrait.lg { width: 64px; height: 64px; border-radius: 12px; padding: 3px; }
-  .portrait.lg img { border-radius: 9px; }
-  [data-cost="1"] { --cost-color: var(--cost1); } [data-cost="2"] { --cost-color: var(--cost2); }
-  [data-cost="3"] { --cost-color: var(--cost3); } [data-cost="4"] { --cost-color: var(--cost4); }
-  [data-cost="5"] { --cost-color: var(--cost5); } [data-cost="7"] { --cost-color: var(--cost7); }
-  .tile.champ .ico { display: none; }
+  /* champion pass */
+  .pass.champ .stamp { top: 26px; }
+  .pass.champ .bp { white-space: pre-line; display: block; -webkit-line-clamp: none; }
+  .pass.champ .por { grid-area: art; width: 48px; height: 48px; border-radius: 12px; padding: 3px; background: var(--cost-c); }
+  .pass.champ .por img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; display: block; background: var(--ink-2); }
+  [data-cost="1"] { --cost-c: var(--cost1); } [data-cost="2"] { --cost-c: var(--cost2); } [data-cost="3"] { --cost-c: var(--cost3); }
+  [data-cost="4"] { --cost-c: var(--cost4); } [data-cost="5"] { --cost-c: var(--cost5); } [data-cost="7"] { --cost-c: var(--foil); }
 
-  /* ---------- Board ---------- */
-  .board { position: sticky; top: 72px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; max-height: calc(100vh - 90px); overflow: auto; }
-  @media (max-width: 960px) { .board { position: static; max-height: none; } }
-  .board h2 { font-size: 15px; margin-bottom: 2px; }
-  .board .lede { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
-  .stat { background: var(--panel-2); border-radius: 10px; padding: 8px; text-align: center; }
-  .stat b { display: block; font-size: 20px; }
-  .stat span { color: var(--muted); font-size: 11px; }
-  .board h3 { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px 4px 5px; border-radius: 999px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--open) 12%, transparent); color: var(--open); border: 1px solid color-mix(in srgb, var(--open) 35%, transparent); }
-  .chip img { width: 18px; height: 18px; }
-  .rows { display: flex; flex-direction: column; gap: 5px; }
-  .row { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 9px; background: var(--panel-2); text-align: left; width: 100%; }
-  .row img.ti { width: 26px; height: 26px; }
-  .row .portrait { width: 28px; height: 28px; border-radius: 7px; padding: 2px; }
-  .row .portrait img { border-radius: 5px; }
-  .row .nm { font-weight: 600; font-size: 13px; }
-  .pips { display: flex; gap: 2px; margin-top: 3px; }
-  .pips i { width: 100%; max-width: 18px; height: 4px; border-radius: 2px; background: var(--line); }
-  .pips i.on { background: var(--lvl-color, var(--c1)); }
-  .row[data-level="2"] { --lvl-color: var(--c2); } .row[data-level="3"] { --lvl-color: var(--c3); }
-  .row .n { font-weight: 800; font-size: 16px; color: var(--lvl-color, var(--c1)); min-width: 20px; text-align: right; }
-  .empty { color: var(--muted); font-size: 12px; padding: 10px; text-align: center; border: 1px dashed var(--line); border-radius: 10px; }
-  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; color: var(--muted); font-size: 11px; }
-  .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; background: var(--dot); }
+  /* ---------- side panel: the lanyard. Everything on it is a laminate pass ---------- */
+  aside.side { position: relative; display: flex; flex-direction: column; min-height: 0; padding-right: env(safe-area-inset-right); color: var(--ink); border-left: 1.5px solid var(--card-line);
+    background: radial-gradient(120% 45% at 100% 0%, rgba(255,122,217,.30), transparent 70%), radial-gradient(110% 40% at 0% 55%, rgba(122,184,255,.24), transparent 70%), radial-gradient(120% 45% at 100% 100%, rgba(122,255,200,.32), transparent 70%), radial-gradient(90% 35% at 0% 100%, rgba(255,211,110,.28), transparent 70%), #f4effd; }
+  aside.side::before { /* the lanyard ribbon */ content: ""; position: absolute; left: -1.5px; top: 0; bottom: 0; width: 5px; background: var(--foil); z-index: 1; }
+  .side-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px 20px 16px; }
+  .side h3 { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 0 5px; display: flex; align-items: center; gap: 8px; }
+  .side h3 b { color: var(--ink); }
+  .side h3:first-child { margin-top: 2px; }
+  .side h3::after { content: ""; flex: 1; height: 0; border-top: 2px dotted rgba(29,21,48,.25); }
+  /* shared foil levels: passes on the board and on the lanyard light up the same way */
+  .lam { position: relative; isolation: isolate; overflow: hidden; background: var(--card); color: var(--ink); border: 1.5px solid var(--card-line); }
+  .lam > .foil, .pass > .foil { position: absolute; inset: 0; z-index: -1; background: var(--foil); opacity: 0; transition: opacity .4s var(--ease); }
+  [data-level="1"] > .foil { opacity: .95; background: radial-gradient(90% 90% at 100% 100%, var(--gold) 15%, var(--pink) 75%); -webkit-mask: radial-gradient(130% 110% at 100% 100%, #000 18%, transparent 46%); mask: radial-gradient(130% 110% at 100% 100%, #000 18%, transparent 46%); }
+  [data-level="2"] > .foil { opacity: .95; -webkit-mask: linear-gradient(160deg, transparent 18%, #000 70%); mask: linear-gradient(160deg, transparent 18%, #000 70%); }
+  [data-level="3"] > .foil { opacity: 1; -webkit-mask: none; mask: none; }
+  [data-level="3"]:is(.lam, .pass) { border-color: var(--ink); box-shadow: 0 10px 22px -12px rgba(29,21,48,.6); }
 
-  /* ---------- Browse views ---------- */
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .card-head { display: flex; align-items: center; gap: 10px; }
-  .card-head img { width: 38px; height: 38px; }
-  .card-head h3 { font-size: 16px; }
-  .tag { font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
-  .tag.origin { color: var(--accent-2); } .tag.class { color: #c4b5fd; } .tag.unique { color: var(--c1); }
-  .desc { color: #c9cdf0; font-size: 13px; white-space: pre-line; }
-  .bps { display: flex; flex-direction: column; gap: 4px; }
-  .bp { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: start; font-size: 13px; }
-  .bp b { display: grid; place-items: center; height: 22px; border-radius: 6px; background: var(--panel-2); color: var(--accent-2); font-size: 12px; }
-  .roster { display: flex; flex-wrap: wrap; gap: 6px; }
-  .roster button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 52px; font-size: 10px; color: var(--muted); }
-  .roster button span { max-width: 52px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .roster .portrait { width: 44px; height: 44px; }
-  .champ-card { flex-direction: row; align-items: center; gap: 12px; text-align: left; padding: 10px; }
-  .champ-card .who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .champ-card .who b { font-size: 14px; }
-  .trait-list { display: flex; flex-wrap: wrap; gap: 4px; }
-  .trait-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 3px; border-radius: 999px; background: var(--panel-2); font-size: 11px; color: #c9cdf0; }
-  .trait-pill img { width: 16px; height: 16px; }
-  .cost-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
-  .cost-badge::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--cost-color); }
-  .cards.champs { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-  button.card:hover { border-color: var(--accent); }
+  .peek-pass::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 7px; margin-left: -20px; border-radius: 4px; background: var(--ground); box-shadow: inset 0 1px 2px rgba(29,21,48,.35); z-index: 2; }
+  /* open lanes: blank, unclaimed passes */
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px 0 5px; border-radius: 9px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 13px; border: 1.5px solid var(--card-line); box-shadow: inset 0 -3px 0 var(--mint); }
+  .chip .por { width: 24px; height: 24px; border-radius: 7px; padding: 2px; background: var(--cost-c); }
+  .chip .por img { width: 100%; height: 100%; border-radius: 5px; object-fit: cover; display: block; }
+  .chip.once { box-shadow: inset 0 -3px 0 var(--gold); }
+  .chip .ico { width: 16px; height: 16px; flex-shrink: 0; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+  .chip:active { transform: scale(.96); }
 
-  /* ---------- Modal ---------- */
-  dialog { margin: auto; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 40px); background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 18px; padding: 0; }
-  dialog::backdrop { background: rgba(3, 4, 12, .7); backdrop-filter: blur(3px); }
-  .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-  .modal-close { position: absolute; top: 10px; right: 12px; width: 30px; height: 30px; border-radius: 8px; font-size: 18px; color: var(--muted); }
-  .modal-close:hover { background: var(--panel-2); color: var(--text); }
-  .modal-counter { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: var(--panel-2); }
-  .modal-counter .btn { width: 36px; padding: 6px 0; font-size: 16px; }
-  .modal-counter b { font-size: 20px; min-width: 24px; text-align: center; }
-  .modal-counter span { color: var(--muted); font-size: 12px; }
+  /* contested: ticket stubs, foiled by how many players hold them */
+  .rows { display: flex; flex-direction: column; gap: 4px; }
+  .row { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; min-height: 38px; padding: 2px 0 2px 10px; border-radius: 12px; text-align: left; width: 100%; }
+  .row .ico { width: 26px; height: 26px; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; justify-self: center; }
+  .row .por { width: 32px; height: 32px; border-radius: 9px; padding: 2px; background: var(--cost-c); }
+  .row .por img { width: 100%; height: 100%; border-radius: 7px; object-fit: cover; display: block; }
+  .row .nm { font-weight: 800; font-size: 15px; line-height: 1.15; }
+  .row .nm small { margin-left: 6px; font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 2px 6px; border-radius: 5px; background: var(--ink); color: var(--on-ink); vertical-align: 2px; }
+  .pips { display: flex; gap: 3px; margin-top: 3px; }
+  .pips i { width: 14px; height: 5px; border-radius: 3px; background: rgba(29,21,48,.15); }
+  .pips i.on { background: var(--ink); }
+  .row .n { align-self: stretch; display: grid; place-items: center; min-width: 50px; padding: 0 10px; border-left: 2px dashed rgba(29,21,48,.35); font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+  .empty { color: var(--muted); font-weight: 600; padding: 12px; border: 1.5px dashed rgba(29,21,48,.25); border-radius: 12px; line-height: 1.45; }
 
-  footer { max-width: 1440px; margin: 10px auto 24px; padding: 0 16px; color: var(--muted); font-size: 11px; }
-  footer a { color: var(--muted); }
+  /* peek: the pass turned over */
+  .peek-pass { border-radius: 18px; padding: 24px 14px 14px; }
+  .peek-head { display: flex; align-items: center; gap: 12px; }
+  .peek-head .ico { width: 44px; height: 44px; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; flex-shrink: 0; }
+  .peek-head .por { width: 56px; height: 56px; border-radius: 14px; padding: 3px; background: var(--cost-c); flex-shrink: 0; }
+  .peek-head .por img { width: 100%; height: 100%; border-radius: 11px; object-fit: cover; display: block; }
+  .peek-head h2 { flex: 1; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+  .peek-head .tag { display: block; font-size: 13px; font-weight: 700; color: var(--ink-3); margin-top: 3px; }
+  .close { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--ink); color: var(--on-ink); flex-shrink: 0; }
+  .counter { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 10px; margin: 14px -14px -14px; padding: 10px 14px; border-top: 2px dashed rgba(29,21,48,.35); background: rgba(251,249,255,.55); }
+  .counter button { height: 52px; border-radius: 12px; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; }
+  .counter button:active { transform: scale(.95); }
+  .counter div { text-align: center; font-weight: 700; color: var(--ink-3); font-size: 13px; }
+  .counter b { display: block; font-size: 30px; line-height: 1; color: var(--ink); }
+  .desc { margin-top: 14px; color: var(--ink-2); font-size: 14px; line-height: 1.5; white-space: pre-line; }
+  .bps { display: flex; flex-direction: column; gap: 6px; }
+  .bp-row { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+  .bp-row b { height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--ink); color: var(--on-ink); font-size: 14px; font-weight: 800; }
+  .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+  .roster button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--ink-3); }
+  .roster .por { width: 50px; height: 50px; border-radius: 12px; padding: 3px; background: var(--cost-c); position: relative; }
+  .roster .por img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; display: block; }
+  .roster .por em { position: absolute; right: -5px; top: -5px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--foil); color: var(--ink); font-style: normal; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 0 2px var(--card); }
+  .roster span { max-width: 62px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trait-block { margin-top: 12px; padding: 12px; border-radius: 14px; }
+  .trait-block > button { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; font-size: 18px; text-align: left; width: 100%; }
+  .trait-block > button .ico { width: 28px; height: 28px; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+  .trait-block > button small { color: var(--ink-3); font-size: 13px; font-weight: 700; }
+  .trait-block .bps { margin-top: 8px; }
+  .trait-block .bp-row { color: var(--ink); }
+  .trait-block .bp-row b { background: var(--ink); color: var(--on-ink); }
+  .trait-block h3 { color: var(--ink-3); }
+  .trait-block h3::after { border-color: rgba(29,21,48,.3); }
+  .trait-block .roster button { color: var(--ink-3); }
 
-  .toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--panel-2); border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px; font-size: 13px; transition: .2s; pointer-events: none; z-index: 50; }
-  .toast.show { opacity: 1; transform: translateX(-50%); }
+  /* toast */
+  .toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 700;
+    box-shadow: 0 12px 30px -10px rgba(29,21,48,.6); transition: transform .35s var(--ease), opacity .35s var(--ease); z-index: 20; }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  .toast button { min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--on-ink); color: var(--ink); font-weight: 800; }
+  .toast button[hidden] { display: none; }
 
-  @media (max-width: 600px) {
-    header { gap: 10px; position: static; }
-    .header-actions { margin-left: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 12px; font-weight: 600; }
+  footer a { color: inherit; }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-thumb { background: #cfc5e6; border-radius: 10px; border: 3px solid var(--ground); }
+  .side ::-webkit-scrollbar-thumb { border-color: transparent; background-clip: padding-box; }
+
+  /* ---------- narrower: iPad portrait, phones ---------- */
+  @media (max-width: 980px) {
+    .stage { grid-template-columns: 1fr 300px; }
+    .search { display: none; }
+    .seg button { padding: 0 14px; }
+  }
+  @media (max-width: 760px) {
+    :root { --header-h: auto; }
+    .app { grid-template-rows: auto 1fr; }
+    header { flex-wrap: wrap; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 10px; gap: 10px; }
+    .stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    aside.side { grid-row: 1; max-height: 42vh; border-left: 0; border-bottom: 1.5px solid var(--card-line); }
+    aside.side::before { width: auto; height: 5px; right: 0; left: 0; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-    .grid.champs { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-    .tile .ico { width: 28px; height: 28px; }
-    .cards { grid-template-columns: 1fr; }
+    .pill .lbl { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <h1><span>TFT</span> Scouter</h1>
-    <small>Set 19 · Prismatic Tour</small>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>
+
+<div class="app">
+  <header>
+    <div class="mark"><span class="foil-chip" aria-hidden="true"></span><span>Prismatic Scouter<small>TFT SET 19 · PRISMATIC TOUR</small></span></div>
+    <div class="seg" id="mode" role="group" aria-label="What to scout">
+      <button aria-pressed="true" data-mode="traits">Traits</button>
+      <button aria-pressed="false" data-mode="champs">Champions</button>
+      <button aria-pressed="false" data-mode="unique">Unique</button>
+    </div>
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find a trait or champ" autocomplete="off" aria-label="Filter"></label>
+    <div class="actions">
+      <button class="pill" id="undo" disabled aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg><span class="lbl">Undo</span></button>
+      <button class="pill light" id="reset" aria-label="New game"><svg class="i"><use href="#i-new"/></svg><span class="lbl">New game</span></button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <main class="board-scroll" id="board">
+      <section id="traits-view"></section>
+      <section id="champs-view" hidden></section>
+      <section id="unique-view" hidden></section>
+      <footer>Tap a pass when you see it on an opponent's board. Hold to take one back. Set 19 data via <a href="https://mobalytics.gg/tft" target="_blank" rel="noopener">mobalytics.gg</a>. Fan-made, not affiliated with Riot Games.</footer>
+    </main>
+    <aside class="side" aria-label="Lobby"><div class="side-scroll" id="side"></div></aside>
   </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-view="scout" aria-selected="true">Scout</button>
-    <button role="tab" data-view="traits" aria-selected="false">Traits</button>
-    <button role="tab" data-view="champions" aria-selected="false">Champions</button>
-  </nav>
-  <div class="header-actions">
-    <button class="btn" id="undo" disabled title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>
-    <button class="btn danger" id="reset" title="Reset all counts">Reset</button>
-  </div>
-</header>
-
-<main>
-  <!-- SCOUT -->
-  <section class="view" id="view-scout">
-    <div class="scout">
-      <div>
-        <div class="toolbar">
-          <div class="seg" id="scout-mode">
-            <button aria-pressed="true" data-mode="traits">Traits</button>
-            <button aria-pressed="false" data-mode="champs">Champions</button>
-          </div>
-          <input class="search" id="scout-search" type="search" placeholder="Filter…  ( / )" autocomplete="off">
-          <span class="hint"><b>Tap</b> +1 · <b>Hold</b> or <b>right-click</b> −1 · <b>ⓘ</b> details</span>
-        </div>
-        <div id="scout-traits"></div>
-        <div id="scout-champs" hidden></div>
-      </div>
-      <aside class="board" aria-live="polite">
-        <h2>Lobby Board</h2>
-        <p class="lede">How many of your 7 opponents play each trait or champion.</p>
-        <div class="stats">
-          <div class="stat"><b id="st-open">0</b><span>open traits</span></div>
-          <div class="stat"><b id="st-traits">0</b><span>traits seen</span></div>
-          <div class="stat"><b id="st-champs">0</b><span>champs seen</span></div>
-        </div>
-        <h3>Open lanes · nobody's on these</h3>
-        <div class="chips" id="open-lanes"></div>
-        <h3>Contested</h3>
-        <div class="rows" id="contested"></div>
-        <div class="legend">
-          <span style="--dot: var(--open)">Open</span>
-          <span style="--dot: var(--c1)">1 player</span>
-          <span style="--dot: var(--c2)">2 players</span>
-          <span style="--dot: var(--c3)">3+ players</span>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-  <!-- TRAITS -->
-  <section class="view" id="view-traits" hidden>
-    <div class="toolbar">
-      <input class="search" id="trait-search" type="search" placeholder="Search traits, effects, champions…" autocomplete="off">
-      <div class="seg" id="trait-filter">
-        <button aria-pressed="true" data-f="all">All</button>
-        <button aria-pressed="false" data-f="origin">Origins</button>
-        <button aria-pressed="false" data-f="class">Classes</button>
-        <button aria-pressed="false" data-f="unique">Unique</button>
-      </div>
-    </div>
-    <div class="cards" id="trait-cards"></div>
-  </section>
-
-  <!-- CHAMPIONS -->
-  <section class="view" id="view-champions" hidden>
-    <div class="toolbar">
-      <input class="search" id="champ-search" type="search" placeholder="Search champions or traits…" autocomplete="off">
-      <div class="seg" id="cost-filter">
-        <button aria-pressed="true" data-c="0">All</button>
-        <button aria-pressed="false" data-c="1">1</button>
-        <button aria-pressed="false" data-c="2">2</button>
-        <button aria-pressed="false" data-c="3">3</button>
-        <button aria-pressed="false" data-c="4">4</button>
-        <button aria-pressed="false" data-c="5">5</button>
-        <button aria-pressed="false" data-c="7">7</button>
-      </div>
-    </div>
-    <div class="cards champs" id="champ-cards"></div>
-  </section>
-</main>
-
-<footer>
-  Data: Set 19 traits &amp; champions via <a href="https://mobalytics.gg/tft" rel="noopener" target="_blank">mobalytics.gg</a>. Counts are saved in this browser only. Not affiliated with Riot Games.
-</footer>
-
-<dialog id="modal"><button class="modal-close" aria-label="Close" onclick="modal.close()">×</button><div class="modal-body" id="modal-body"></div></dialog>
-<div class="toast" id="toast"></div>
+</div>
+<p class="sr-only" id="live" aria-live="polite"></p>
+<div class="toast" id="toast" role="status"><span id="toast-msg"></span><button id="toast-undo" hidden>Undo</button></div>
 
 <script src="data.js"></script>
 <script>
-const MAX = 7;                       // opponents in a lobby
+const MAX = 7;
 const STORE = 'tftScout_set19';
+const HOLD_MS = 450;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (id, cls = 'i') => `<svg class="${cls}"><use href="#i-${id}"/></svg>`;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- model ----------
-const traits = TRAITS.map(([id, name, type, desc, bps]) => ({ id, name, type, desc, bps, unique: bps.every(b => b[0] === 1) }));
-const champs = CHAMPIONS.map(([id, name, cost, tr]) => ({ id, name, cost, traits: tr }));
-const traitByName = Object.fromEntries(traits.map(t => [t.name, t]));
-const champById = Object.fromEntries(champs.map(c => [c.id, c]));
+const traits = TRAITS.map(([id, name, type, desc, bps]) => ({ id, key: 't:' + id, name, type, desc, bps, unique: bps.every(b => b[0] === 1) }));
+const champs = CHAMPIONS.map(([id, name, cost, tr]) => ({ id, key: 'c:' + id, name, cost, traits: tr }));
+const byName = Object.fromEntries(traits.map(t => [t.name, t]));
+const byKey = Object.fromEntries([...traits, ...champs].map(x => [x.key, x]));
 traits.forEach(t => t.champs = champs.filter(c => c.traits.includes(t.name)).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name)));
 
-const traitIcon = t => `icons/24-${t.id}.svg`;
-const champIcon = c => `icons/champions/${c.id}.png`;
-const level = n => n >= 3 ? 3 : n;
-const breakpoints = t => [...new Set(t.bps.map(b => b[0]))].join(' · ');
-const portrait = (c, cls = '') => `<span class="portrait ${cls}" data-cost="${c.cost}"><img src="${champIcon(c)}" alt="" loading="lazy"></span>`;
+const src = t => `--src:url('icons/24-${t.id}.svg')`;
+const tIco = (t, cls = 'ico') => `<span class="${cls}" style="${src(t)}" aria-hidden="true"></span>`;
+const por = c => `<span class="por" data-cost="${c.cost}"><img src="icons/champions/${c.id}.png" alt="" loading="lazy"></span>`;
+const level = n => Math.min(n, 3);
+const bpLine = t => [...new Set(t.bps.map(b => b[0]))].join(' · ');
+const kind = x => x.key[0] === 'c' ? `${x.cost}-cost champion` : x.unique ? 'Unique trait' : x.type === 'origin' ? 'Origin' : 'Class';
 
-// key format: "t:<trait id>" or "c:<champ id>"
 let counts = {};
 try { counts = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { counts = {}; }
-const undoStack = [];
 const get = k => counts[k] || 0;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(counts)); } catch {} };
-const labelOf = k => k[0] === 't' ? traits.find(t => 't:' + t.id === k).name : champById[k.slice(2)].name;
+const undoStack = []; // { key, delta } or { snapshot }
 
-function change(key, delta, record = true) {
+function change(key, delta) {
   const next = Math.max(0, Math.min(MAX, get(key) + delta));
-  if (next === get(key)) { toast(`${labelOf(key)} is already ${next}`); return; }
+  if (next === get(key)) { toast(next ? `${byKey[key].name} is already at 7` : `${byKey[key].name} is already 0`); return; }
   if (next) counts[key] = next; else delete counts[key];
-  if (record) undoStack.push([key, delta]);
-  save(); refresh();
-  if (delta < 0 && navigator.vibrate) navigator.vibrate(30);
+  undoStack.push({ key, delta });
+  save(); refresh(delta > 0 ? key : null);
+  $('#live').textContent = `${byKey[key].name}: ${next} of 7`;
 }
-
-// ---------- scout grid ----------
-function tileHTML(key, iconHTML, name, sub, extraCls = '', cost = '') {
-  return `<button class="tile ${extraCls}" data-key="${key}" ${cost ? `data-cost="${cost}"` : ''} data-search="${esc((name + ' ' + sub).toLowerCase())}">
-    ${iconHTML}<span class="meta"><span class="name">${esc(name)}</span><span class="sub">${esc(sub)}</span></span>
-    <span class="count">0</span><span class="info" data-info="${key}" role="button" aria-label="Details for ${esc(name)}">i</span></button>`;
-}
-function buildScout() {
-  const group = (title, list) => `<div class="group-title">${title}</div><div class="grid">${list.map(t =>
-    tileHTML('t:' + t.id, `<img class="ico" src="${traitIcon(t)}" alt="">`, t.name, t.unique ? t.champs.map(c => c.name).join(', ') : breakpoints(t))).join('')}</div>`;
-  const by = f => traits.filter(f).sort((a, b) => a.name.localeCompare(b.name));
-  $('#scout-traits').innerHTML =
-    group('Origins', by(t => t.type === 'origin' && !t.unique)) +
-    group('Classes', by(t => t.type === 'class' && !t.unique)) +
-    `<details class="group"><summary>${'<div class="group-title">Unique traits</div>'}</summary><div class="grid">${by(t => t.unique).map(t =>
-      tileHTML('t:' + t.id, `<img class="ico" src="${traitIcon(t)}" alt="">`, t.name, t.champs.map(c => c.name).join(', '))).join('')}</div></details>`;
-  $('#scout-champs').innerHTML = [1, 2, 3, 4, 5, 7].map(cost =>
-    `<div class="group-title">${cost} cost</div><div class="grid champs">${champs.filter(c => c.cost === cost).map(c =>
-      tileHTML('c:' + c.id, portrait(c), c.name, c.traits.join(' · '), 'champ', cost)).join('')}</div>`).join('');
-}
-
-// press handling: tap = +1, hold (450ms) or right-click = -1, keyboard Enter/Space = +1, Backspace/Delete/- = -1
-let press = null;
-function bindPress(root) {
-  root.addEventListener('pointerdown', e => {
-    const tile = e.target.closest('.tile');
-    if (!tile || e.target.closest('.info')) return;
-    if (e.button === 2) { change(tile.dataset.key, -1); return; }
-    if (e.button !== 0) return;
-    tile.classList.add('pressed');
-    press = { tile, fired: false, timer: setTimeout(() => { press.fired = true; change(tile.dataset.key, -1); }, 450) };
-  });
-  const end = commit => {
-    if (!press) return;
-    clearTimeout(press.timer); press.tile.classList.remove('pressed');
-    if (commit && !press.fired) change(press.tile.dataset.key, +1);
-    press = null;
-  };
-  root.addEventListener('pointerup', e => end(!!e.target.closest('.tile') && e.target.closest('.tile') === press?.tile));
-  root.addEventListener('pointercancel', () => end(false));
-  root.addEventListener('pointerleave', e => { if (e.target === press?.tile) end(false); }, true);
-  root.addEventListener('contextmenu', e => { if (e.target.closest('.tile')) e.preventDefault(); });
-  root.addEventListener('click', e => {
-    const info = e.target.closest('.info');
-    if (info) { e.preventDefault(); openDetail(info.dataset.info); return; }
-    const tile = e.target.closest('.tile');
-    if (tile && e.detail === 0) change(tile.dataset.key, +1); // keyboard activation
-  });
-  root.addEventListener('keydown', e => {
-    const tile = e.target.closest('.tile');
-    if (!tile) return;
-    if (['Backspace', 'Delete', '-'].includes(e.key)) { e.preventDefault(); change(tile.dataset.key, -1); }
-    if (e.key === 'i') openDetail(tile.dataset.key);
-  });
-}
-
-// ---------- board ----------
-function refresh() {
-  document.querySelectorAll('.tile[data-key]').forEach(el => {
-    const n = get(el.dataset.key);
-    el.dataset.level = level(n);
-    el.querySelector('.count').textContent = n;
-    el.setAttribute('aria-label', `${el.querySelector('.name').textContent}: ${n} players`);
-  });
-  const lanes = traits.filter(t => !t.unique && !get('t:' + t.id)).sort((a, b) => a.name.localeCompare(b.name));
-  $('#open-lanes').innerHTML = lanes.length
-    ? lanes.map(t => `<button class="chip" data-info="t:${t.id}"><img src="${traitIcon(t)}" alt="">${esc(t.name)}</button>`).join('')
-    : '<div class="empty">Every trait is contested by someone.</div>';
-
-  const seen = Object.entries(counts).sort((a, b) => b[1] - a[1] || labelOf(a[0]).localeCompare(labelOf(b[0])));
-  $('#contested').innerHTML = seen.length ? seen.map(([k, n]) => {
-    const isT = k[0] === 't', item = isT ? traits.find(t => 't:' + t.id === k) : champById[k.slice(2)];
-    const icon = isT ? `<img class="ti" src="${traitIcon(item)}" alt="">` : portrait(item);
-    const sub = isT ? (item.unique ? 'Unique' : item.type === 'origin' ? 'Origin' : 'Class') : `${item.cost}-cost`;
-    return `<button class="row" data-level="${level(n)}" data-info="${k}">${icon}<span><span class="nm">${esc(item.name)}</span> <span class="tag">${sub}</span>
-      <span class="pips">${Array.from({ length: MAX }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span><span class="n">${n}</span></button>`;
-  }).join('') : '<div class="empty">Nothing scouted yet. Tap a trait or champion you see on an opponent\'s board.</div>';
-
-  $('#st-open').textContent = lanes.length;
-  $('#st-traits').textContent = seen.filter(([k]) => k[0] === 't').length;
-  $('#st-champs').textContent = seen.filter(([k]) => k[0] === 'c').length;
-  $('#undo').disabled = !undoStack.length;
-  if (modal.open && modal.dataset.key) openDetail(modal.dataset.key); // keep modal counter in sync
-}
-
-// ---------- browse: traits ----------
-function traitCard(t) {
-  return `<article class="card">
-    <div class="card-head"><img src="${traitIcon(t)}" alt=""><div><h3>${esc(t.name)}</h3>
-      <span class="tag ${t.unique ? 'unique' : t.type}">${t.unique ? 'Unique' : t.type}</span></div></div>
-    <p class="desc">${esc(t.desc)}</p>
-    <div class="bps">${t.bps.map(([n, txt]) => `<div class="bp"><b>${n}</b><span>${esc(txt)}</span></div>`).join('')}</div>
-    <div class="roster">${t.champs.map(c => `<button data-info="c:${c.id}" title="${esc(c.name)} · ${c.cost}-cost">${portrait(c)}<span>${esc(c.name)}</span></button>`).join('')}</div>
-  </article>`;
-}
-let traitFilter = 'all';
-function renderTraits() {
-  const q = $('#trait-search').value.trim().toLowerCase();
-  const list = traits.filter(t =>
-    (traitFilter === 'all' || (traitFilter === 'unique' ? t.unique : !t.unique && t.type === traitFilter)) &&
-    (!q || [t.name, t.desc, ...t.bps.map(b => b[1]), ...t.champs.map(c => c.name)].join(' ').toLowerCase().includes(q))
-  ).sort((a, b) => a.unique - b.unique || a.name.localeCompare(b.name));
-  $('#trait-cards').innerHTML = list.map(traitCard).join('') || '<div class="empty">No traits match.</div>';
-}
-
-// ---------- browse: champions ----------
-const traitPills = c => c.traits.map(n => `<span class="trait-pill"><img src="${traitIcon(traitByName[n])}" alt="">${esc(n)}</span>`).join('');
-let costFilter = 0;
-function renderChamps() {
-  const q = $('#champ-search').value.trim().toLowerCase();
-  const list = champs.filter(c => (!costFilter || c.cost === costFilter) && (!q || (c.name + ' ' + c.traits.join(' ')).toLowerCase().includes(q)))
-    .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
-  $('#champ-cards').innerHTML = list.map(c => `<button class="card champ-card" data-info="c:${c.id}" data-cost="${c.cost}">
-      ${portrait(c, 'lg')}<span class="who"><b>${esc(c.name)}</b><span class="cost-badge">${c.cost} cost</span><span class="trait-list">${traitPills(c)}</span></span></button>`).join('')
-    || '<div class="empty">No champions match.</div>';
-}
-
-// ---------- detail modal ----------
-const modal = $('#modal');
-function counterHTML(key) {
-  const n = get(key);
-  return `<div class="modal-counter"><button class="btn" data-delta="-1" data-key="${key}" aria-label="Minus one">−</button><b>${n}</b>
-    <button class="btn" data-delta="1" data-key="${key}" aria-label="Plus one">+</button><span>${n ? `${n} of 7 opponents playing this` : 'Nobody scouted on this yet'}</span></div>`;
-}
-function openDetail(key) {
-  const body = $('#modal-body');
-  if (key[0] === 't') {
-    const t = traits.find(t => 't:' + t.id === key);
-    body.innerHTML = traitCard(t).replace('<article class="card">', '<div style="display:contents">').replace(/<\/article>$/, '</div>') + counterHTML(key);
-  } else {
-    const c = champById[key.slice(2)];
-    body.innerHTML = `<div class="card-head">${portrait(c, 'lg')}<div><h3>${esc(c.name)}</h3><span class="cost-badge" data-cost="${c.cost}">${c.cost} cost</span></div></div>
-      ${counterHTML(key)}
-      ${c.traits.map(n => { const t = traitByName[n]; return `<div class="card" style="padding:12px">
-        <button class="card-head" data-info="t:${t.id}" style="text-align:left"><img src="${traitIcon(t)}" alt=""><div><h3>${esc(t.name)}</h3><span class="tag ${t.unique ? 'unique' : t.type}">${t.unique ? 'Unique' : t.type}</span></div></button>
-        <div class="bps">${t.bps.map(([n, txt]) => `<div class="bp"><b>${n}</b><span>${esc(txt)}</span></div>`).join('')}</div>
-        <div class="roster">${t.champs.filter(x => x !== c).map(x => `<button data-info="c:${x.id}" title="${esc(x.name)}">${portrait(x)}<span>${esc(x.name)}</span></button>`).join('')}</div></div>`; }).join('')}`;
-  }
-  modal.dataset.key = key;
-  if (!modal.open) modal.showModal();
-}
-modal.addEventListener('close', () => delete modal.dataset.key);
-modal.addEventListener('click', e => {
-  if (e.target === modal) return modal.close(); // backdrop
-  const d = e.target.closest('[data-delta]');
-  if (d) return change(d.dataset.key, +d.dataset.delta);
-});
-
-// any [data-info] outside tiles opens a detail
-document.addEventListener('click', e => {
-  const el = e.target.closest('[data-info]');
-  if (el && !el.closest('.tile')) openDetail(el.dataset.info);
-});
-
-// ---------- misc UI ----------
-let toastTimer;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600); }
-
 function undo() {
   const last = undoStack.pop();
   if (!last) return;
-  counts[last[0]] = Math.max(0, Math.min(MAX, get(last[0]) - last[1]));
-  if (!counts[last[0]]) delete counts[last[0]];
-  save(); refresh(); toast(`Undid ${labelOf(last[0])}`);
-}
-$('#undo').onclick = undo;
-$('#reset').onclick = () => {
-  if (!Object.keys(counts).length || !confirm('Reset all scouting counts for a new game?')) return;
-  counts = {}; undoStack.length = 0; save(); refresh(); toast('Counts cleared, good luck!');
-};
-
-function seg(container, attr, onPick) {
-  container.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    container.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    onPick(b.dataset[attr]);
-  });
-}
-seg($('#scout-mode'), 'mode', m => { $('#scout-traits').hidden = m !== 'traits'; $('#scout-champs').hidden = m !== 'champs'; });
-seg($('#trait-filter'), 'f', f => { traitFilter = f; renderTraits(); });
-seg($('#cost-filter'), 'c', c => { costFilter = +c; renderChamps(); });
-$('#trait-search').oninput = renderTraits;
-$('#champ-search').oninput = renderChamps;
-$('#scout-search').oninput = e => {
-  const q = e.target.value.trim().toLowerCase();
-  document.querySelectorAll('#view-scout .tile').forEach(el => el.classList.toggle('hidden', !!q && !el.dataset.search.includes(q)));
-  if (q) document.querySelectorAll('#view-scout details.group').forEach(d => d.open = true);
-};
-
-function showView(v) {
-  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
-  document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== 'view-' + v);
-  try { localStorage.setItem(STORE + '_view', v); } catch {}
-}
-document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showView(b.dataset.view); });
-
-document.addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); }
-  if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
-    e.preventDefault();
-    const v = document.querySelector('.view:not([hidden]) .search'); v && v.focus();
+  if (last.snapshot) { counts = last.snapshot; toast('Board restored'); }
+  else {
+    const n = Math.max(0, Math.min(MAX, get(last.key) - last.delta));
+    if (n) counts[last.key] = n; else delete counts[last.key];
+    toast(`Undid ${byKey[last.key].name}`);
   }
+  save(); refresh();
+}
+function newGame() {
+  if (!Object.keys(counts).length) { toast('Board is already empty'); return; }
+  undoStack.push({ snapshot: { ...counts } });
+  counts = {}; save(); refresh();
+  toast('New game · board cleared', true);
+}
+
+// ---------- passes ----------
+function passHTML(x) {
+  const isChamp = x.key[0] === 'c';
+  const art = isChamp ? por(x) : tIco(x);
+  const sub = isChamp ? x.traits.join('\n') : x.unique ? x.champs.map(c => c.name).join(', ') : bpLine(x);
+  return `<div class="pass${isChamp ? ' champ' : ''}" data-key="${x.key}" ${isChamp ? `data-cost="${x.cost}"` : ''} data-q="${esc((x.name + ' ' + sub).toLowerCase())}">
+    <span class="foil"></span><span class="sheen"></span><button class="hit"></button><span class="hold"></span>
+    ${art}<span class="stamp">SOLD OUT</span><span class="nm">${esc(x.name)}</span><span class="bp">${esc(sub)}</span><span class="ct">0<small>/7</small></span>
+    <button class="peek" data-peek="${x.key}" aria-label="Details for ${esc(x.name)}">${icon('info')}</button></div>`;
+}
+function build() {
+  const sort = list => list.sort((a, b) => a.name.localeCompare(b.name));
+  const origins = sort(traits.filter(t => t.type === 'origin' && !t.unique));
+  const classes = sort(traits.filter(t => t.type === 'class' && !t.unique));
+  const uniques = sort(traits.filter(t => t.unique));
+  $('#traits-view').innerHTML =
+    `<div class="group-h"><h2>Origins</h2><span>${origins.length}</span></div><div class="grid">${origins.map(passHTML).join('')}</div>
+     <div class="group-h"><h2>Classes</h2><span>${classes.length}</span></div><div class="grid">${classes.map(passHTML).join('')}</div>
+`;
+  $('#unique-view').innerHTML = `<div class="group-h"><h2>Unique traits</h2><span>${uniques.length} one-champion traits</span></div><div class="grid">${uniques.map(passHTML).join('')}</div>`;
+  $('#champs-view').innerHTML = [1, 2, 3, 4, 5, 7].map(cost => {
+    const list = champs.filter(c => c.cost === cost).sort((a, b) => a.name.localeCompare(b.name));
+    return `<div class="group-h"><h2>${cost}-cost</h2><span>${list.length}</span></div><div class="grid">${list.map(passHTML).join('')}</div>`;
+  }).join('');
+}
+
+// tap = +1, hold = -1. Scrolling cancels (pointercancel), so swipes never count.
+let press = null;
+function startPress(pass) {
+  pass.classList.add('pressed', 'holding');
+  press = { pass, fired: false, timer: setTimeout(() => {
+    press.fired = true; pass.classList.remove('holding');
+    change(pass.dataset.key, -1);
+  }, HOLD_MS) };
+}
+function endPress(commit) {
+  if (!press) return;
+  clearTimeout(press.timer);
+  press.pass.classList.remove('pressed', 'holding');
+  if (commit && !press.fired) change(press.pass.dataset.key, +1);
+  press = null;
+}
+const boardEl = $('#board');
+boardEl.addEventListener('pointerdown', e => {
+  const pass = e.target.closest('.pass');
+  if (!pass || e.target.closest('.peek')) return;
+  if (e.button === 2) { change(pass.dataset.key, -1); return; }
+  if (e.button === 0) startPress(pass);
+});
+boardEl.addEventListener('pointerup', e => endPress(press && e.target.closest('.pass') === press.pass));
+boardEl.addEventListener('pointercancel', () => endPress(false));
+boardEl.addEventListener('pointerleave', e => { if (press && e.target === press.pass) endPress(false); }, true);
+boardEl.addEventListener('contextmenu', e => { if (e.target.closest('.pass')) e.preventDefault(); });
+boardEl.addEventListener('keydown', e => {
+  const pass = e.target.closest('.pass');
+  if (!pass || e.target.closest('.peek')) return;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); change(pass.dataset.key, +1); }
+  if (['Backspace', 'Delete', '-'].includes(e.key)) { e.preventDefault(); change(pass.dataset.key, -1); }
 });
 
-// ---------- init ----------
-buildScout();
-bindPress($('#view-scout'));
-renderTraits();
-renderChamps();
+// ---------- side panel: lobby or peek ----------
+let peekKey = null;
+function lobbyHTML() {
+  const open = traits.filter(t => !t.unique && !get(t.key)).sort((a, b) => a.name.localeCompare(b.name));
+  const seen = Object.entries(counts).sort((a, b) => b[1] - a[1] || byKey[a[0]].name.localeCompare(byKey[b[0]].name));
+  const contested = seen.filter(([, n]) => n >= 2), once = seen.filter(([, n]) => n === 1);
+  const art = (k, x) => k[0] === 'c' ? por(x) : tIco(x);
+  return `<h3>Contested <b>${contested.length}</b></h3>
+    ${contested.length ? `<div class="rows">${contested.map(([k, n]) => {
+        const x = byKey[k];
+        return `<button class="row lam" data-peek="${k}" data-k="${k}" data-level="${level(n)}"><span class="foil"></span>${art(k, x)}
+          <span><span class="nm">${esc(x.name)}${n >= 3 ? '<small>SOLD OUT</small>' : ''}</span><span class="pips">${Array.from({ length: MAX }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span><span class="n">${n}</span></button>`;
+      }).join('')}</div>`
+      : `<p class="empty">${seen.length ? 'Nobody shares a pass yet.' : 'Nothing scouted yet. Tap a pass when you spot that trait or champion on an opponent\'s board.'}</p>`}
+    ${once.length ? `<h3>Seen once <b>${once.length}</b></h3><div class="chips">${once.map(([k]) => `<button class="chip once" data-peek="${k}">${art(k, byKey[k])}${esc(byKey[k].name)}</button>`).join('')}</div>` : ''}
+    <h3>Open lanes <b>${open.length}</b></h3>
+    ${open.length ? `<div class="chips">${open.map(t => `<button class="chip" data-peek="${t.key}">${tIco(t)}${esc(t.name)}</button>`).join('')}</div>`
+                  : '<p class="empty">Every trait has a holder. Look for the least foiled pass.</p>'}`;
+}
+function bpsHTML(t) { return `<div class="bps">${t.bps.map(([n, txt]) => `<div class="bp-row"><b>${n}</b><span>${esc(txt)}</span></div>`).join('')}</div>`; }
+function rosterHTML(list) {
+  return `<div class="roster">${list.map(c => `<button data-peek="${c.key}">${por(c).replace('</span>', get(c.key) ? `<em>${get(c.key)}</em></span>` : '</span>')}<span>${esc(c.name)}</span></button>`).join('')}</div>`;
+}
+function peekHTML(key) {
+  const x = byKey[key], n = get(key);
+  const head = `<section class="lam peek-pass" data-level="${level(n)}"><span class="foil"></span>
+    <div class="peek-head">${key[0] === 'c' ? por(x) : tIco(x)}<h2>${esc(x.name)}<span class="tag">${kind(x)}</span></h2>
+    <button class="close" data-close aria-label="Back to lobby">${icon('close')}</button></div>
+    <div class="counter"><button data-step="-1" data-key="${key}" aria-label="Minus one">${icon('minus')}</button>
+      <div><b>${n}</b>${n ? `of 7 opponents` : 'nobody yet'}</div>
+      <button data-step="1" data-key="${key}" aria-label="Plus one">${icon('plus')}</button></div></section>`;
+  if (key[0] === 't') return `${head}<p class="desc">${esc(x.desc)}</p><h3>Breakpoints</h3>${bpsHTML(x)}<h3>Champions</h3>${rosterHTML(x.champs)}`;
+  return head + x.traits.map(name => { const t = byName[name]; return `<div class="trait-block lam" data-level="${level(get(t.key))}"><span class="foil"></span>
+    <button data-peek="${t.key}">${tIco(t)}<span>${esc(t.name)} <small>${get(t.key) ? `· ${get(t.key)} holding` : ''}</small></span></button>
+    ${bpsHTML(t)}<h3>Also ${esc(t.name)}</h3>${rosterHTML(t.champs.filter(c => c !== x))}</div>`; }).join('');
+}
+function renderSide() {
+  const side = $('#side');
+  const before = new Map([...side.querySelectorAll('.row[data-k]')].map(r => [r.dataset.k, r.getBoundingClientRect().top]));
+  side.innerHTML = peekKey ? peekHTML(peekKey) : lobbyHTML();
+  if (reduceMotion || peekKey) return;
+  // FLIP: contested rows slide to their new rank instead of jumping
+  side.querySelectorAll('.row[data-k]').forEach(r => {
+    const was = before.get(r.dataset.k), now = r.getBoundingClientRect().top;
+    if (was === undefined) r.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
+    else if (was !== now) r.animate([{ transform: `translateY(${was - now}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
+  });
+}
+function openPeek(key, scrollTop = true) { peekKey = key; renderSide(); if (scrollTop) $('#side').parentElement.scrollTop = 0; }
+document.addEventListener('click', e => {
+  const step = e.target.closest('[data-step]');
+  if (step) { change(step.dataset.key, +step.dataset.step); return; }
+  if (e.target.closest('[data-close]')) { peekKey = null; renderSide(); return; }
+  const p = e.target.closest('[data-peek]');
+  if (p) openPeek(p.dataset.peek);
+});
+
+// ---------- refresh ----------
+function refresh(gainedKey) {
+  document.querySelectorAll('.pass[data-key]').forEach(el => {
+    const n = get(el.dataset.key);
+    el.dataset.level = level(n);
+    el.querySelector('.ct').firstChild.nodeValue = n;
+    el.querySelector('.hit').setAttribute('aria-label', `${byKey[el.dataset.key].name}, ${n} of 7. Tap to add, hold to remove.`);
+  });
+  if (gainedKey && !reduceMotion) {
+    const el = document.querySelector(`.pass[data-key="${gainedKey}"]`);
+    if (el) { el.classList.remove('sweep'); void el.offsetWidth; el.classList.add('sweep'); }
+  }
+  $('#undo').disabled = !undoStack.length;
+  renderSide();
+}
+boardEl.addEventListener('animationend', e => e.target.closest('.pass')?.classList.remove('sweep'));
+
+// ---------- toast ----------
+let toastTimer;
+function toast(msg, withUndo = false) {
+  $('#toast-msg').textContent = msg;
+  $('#toast-undo').hidden = !withUndo;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), withUndo ? 5000 : 1800);
+}
+$('#toast-undo').onclick = () => { undo(); $('#toast').classList.remove('show'); };
+
+// ---------- header controls ----------
+$('#undo').onclick = undo;
+$('#reset').onclick = newGame;
+$('#mode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('#mode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  ['traits', 'champs', 'unique'].forEach(m => $(`#${m}-view`).hidden = b.dataset.mode !== m);
+  boardEl.scrollTop = 0;
+});
+$('#q').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.pass').forEach(el => el.classList.toggle('hidden', !!q && !el.dataset.q.includes(q)));
+});
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); }
+  if (e.key === 'Escape' && peekKey) { peekKey = null; renderSide(); }
+});
+
+// keep the iPad screen awake while the scouter is open mid-game
+let wakeLock = null;
+async function keepAwake() {
+  if (!('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible') return;
+  try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } catch {}
+}
+document.addEventListener('pointerdown', keepAwake, { passive: true });
+document.addEventListener('visibilitychange', keepAwake);
+
+build();
 refresh();
-try { const v = localStorage.getItem(STORE + '_view'); if (v) showView(v); } catch {}
 </script>
 </body>
 </html>

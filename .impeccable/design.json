@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "title": "Design System: Prismatic Scouter",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Aubergine Ink",
+        "canonical": "oklch(22.1% 0.052 296)",
+        "tonalRamp": [
+          "#0b0a0f",
+          "#26232f",
+          "#433e54",
+          "#635b7c",
+          "#847c9f",
+          "#a79fc2",
+          "#cac5de",
+          "#efecfb"
+        ]
+      },
+      "ink-2": {
+        "role": "primary",
+        "displayName": "Ink Raised",
+        "canonical": "oklch(29.0% 0.063 295)",
+        "tonalRamp": [
+          "#0b0a10",
+          "#262231",
+          "#443d58",
+          "#645a81",
+          "#857ba5",
+          "#a89ec8",
+          "#cbc4e3",
+          "#efecfe"
+        ]
+      },
+      "ink-3": {
+        "role": "primary",
+        "displayName": "Ink Lifted",
+        "canonical": "oklch(35.0% 0.080 294)",
+        "tonalRamp": [
+          "#0b0a11",
+          "#262234",
+          "#433c5e",
+          "#63588b",
+          "#8479ae",
+          "#a79cd2",
+          "#cac3ea",
+          "#efebff"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Plum",
+        "canonical": "oklch(50.4% 0.065 295)",
+        "tonalRamp": [
+          "#0b0a10",
+          "#262231",
+          "#443d59",
+          "#645a83",
+          "#857ba6",
+          "#a89eca",
+          "#cbc4e4",
+          "#efebfe"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Lilac Card Stock",
+        "canonical": "oklch(94.5% 0.019 302)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#262428",
+          "#434048",
+          "#635f6b",
+          "#84808c",
+          "#a7a2af",
+          "#cbc7d1",
+          "#efedf3"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Laminate White",
+        "canonical": "oklch(98.5% 0.008 301)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424145",
+          "#626065",
+          "#838187",
+          "#a6a4a9",
+          "#cac8cc",
+          "#efeef0"
+        ]
+      },
+      "card-line": {
+        "role": "neutral",
+        "displayName": "Laminate Edge",
+        "canonical": "oklch(89.6% 0.034 301)",
+        "tonalRamp": [
+          "#0c0b0e",
+          "#26242b",
+          "#443f4d",
+          "#645d72",
+          "#857e94",
+          "#a8a1b7",
+          "#cbc6d6",
+          "#f0edf6"
+        ]
+      },
+      "lanyard-lilac": {
+        "role": "neutral",
+        "displayName": "Lanyard Lilac",
+        "canonical": "oklch(96.0% 0.019 302)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#262428",
+          "#434048",
+          "#635f6b",
+          "#84808c",
+          "#a7a2af",
+          "#cbc7d0",
+          "#efedf3"
+        ]
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "Stage Light",
+        "canonical": "oklch(96.8% 0.018 300)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252428",
+          "#434148",
+          "#635f6a",
+          "#84808c",
+          "#a6a3af",
+          "#cac7d0",
+          "#efedf2"
+        ]
+      },
+      "on-ink-muted": {
+        "role": "neutral",
+        "displayName": "Stage Haze",
+        "canonical": "oklch(75.7% 0.066 296)",
+        "tonalRamp": [
+          "#0c0a10",
+          "#262231",
+          "#443d59",
+          "#645a83",
+          "#857ba6",
+          "#a89dca",
+          "#cbc4e4",
+          "#efebfe"
+        ]
+      },
+      "foil-pink": {
+        "role": "secondary",
+        "displayName": "Foil Pink",
+        "canonical": "oklch(76.3% 0.194 340)",
+        "tonalRamp": [
+          "#150510",
+          "#3d1132",
+          "#6e1759",
+          "#a21d83",
+          "#c947a7",
+          "#ef6ecb",
+          "#ffa6e5",
+          "#ffdbff"
+        ]
+      },
+      "foil-gold": {
+        "role": "secondary",
+        "displayName": "Foil Gold",
+        "canonical": "oklch(88.5% 0.129 86)",
+        "tonalRamp": [
+          "#100a01",
+          "#312300",
+          "#583d00",
+          "#815900",
+          "#a47b00",
+          "#c89f37",
+          "#e3c685",
+          "#feedc9"
+        ]
+      },
+      "foil-mint": {
+        "role": "secondary",
+        "displayName": "Foil Mint",
+        "canonical": "oklch(91.0% 0.142 164)",
+        "tonalRamp": [
+          "#010f08",
+          "#002e1d",
+          "#005233",
+          "#00794b",
+          "#009c6b",
+          "#33c08d",
+          "#8bdeb8",
+          "#cdfbe5"
+        ]
+      },
+      "foil-sky": {
+        "role": "secondary",
+        "displayName": "Foil Sky",
+        "canonical": "oklch(76.9% 0.121 253)",
+        "tonalRamp": [
+          "#050c15",
+          "#11263d",
+          "#1b436f",
+          "#2663a3",
+          "#4985c9",
+          "#6ca9ee",
+          "#a3cdff",
+          "#d9f1ff"
+        ]
+      },
+      "foil-violet": {
+        "role": "secondary",
+        "displayName": "Foil Violet",
+        "canonical": "oklch(73.5% 0.170 304)",
+        "tonalRamp": [
+          "#0e0717",
+          "#2d1a41",
+          "#512c76",
+          "#7740ad",
+          "#9963d3",
+          "#bc87f9",
+          "#dab6ff",
+          "#f8e4ff"
+        ]
+      },
+      "cost-1": {
+        "role": "tertiary",
+        "displayName": "Cost Grey",
+        "canonical": "oklch(65.3% 0.030 274)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#23252b",
+          "#3e414e",
+          "#5c6073",
+          "#7c8195",
+          "#9fa4b8",
+          "#c5c8d7",
+          "#eceef7"
+        ]
+      },
+      "cost-2": {
+        "role": "tertiary",
+        "displayName": "Cost Green",
+        "canonical": "oklch(63.7% 0.133 158)",
+        "tonalRamp": [
+          "#030e07",
+          "#052d1a",
+          "#00512d",
+          "#007742",
+          "#219962",
+          "#51bd85",
+          "#96dcb2",
+          "#d3fae1"
+        ]
+      },
+      "cost-3": {
+        "role": "tertiary",
+        "displayName": "Cost Blue",
+        "canonical": "oklch(59.8% 0.166 256)",
+        "tonalRamp": [
+          "#030b19",
+          "#092547",
+          "#074080",
+          "#005ebc",
+          "#3282e3",
+          "#59a6ff",
+          "#97ccff",
+          "#d2f1ff"
+        ]
+      },
+      "cost-4": {
+        "role": "tertiary",
+        "displayName": "Cost Purple",
+        "canonical": "oklch(59.6% 0.215 307)",
+        "tonalRamp": [
+          "#100619",
+          "#311547",
+          "#581f80",
+          "#822abd",
+          "#a453e4",
+          "#c879ff",
+          "#e2aeff",
+          "#fde0ff"
+        ]
+      },
+      "cost-5": {
+        "role": "tertiary",
+        "displayName": "Cost Amber",
+        "canonical": "oklch(74.2% 0.153 75)",
+        "tonalRamp": [
+          "#130900",
+          "#371f00",
+          "#633600",
+          "#924f00",
+          "#b67100",
+          "#db9508",
+          "#f2bf79",
+          "#ffeac3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Count",
+        "purpose": "Pass counts (34px); Lobby row counts at 24px."
+      },
+      "title-lg": {
+        "displayName": "Peek Title",
+        "purpose": "Trait or champion name in the peek."
+      },
+      "title": {
+        "displayName": "Group Heading",
+        "purpose": "Origins / Classes headings on the board."
+      },
+      "title-sm": {
+        "displayName": "Pass Name",
+        "purpose": "Names on passes; Lobby rows at 15px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base text and descriptions."
+      },
+      "body-sm": {
+        "displayName": "Breakpoints",
+        "purpose": "Breakpoint lines and chip names."
+      },
+      "label": {
+        "displayName": "Section Label",
+        "purpose": "Uppercase Lobby/peek section labels with counts; SOLD OUT stamp."
+      }
+    },
+    "gradients": [
+      {
+        "name": "foil",
+        "value": "conic-gradient(from 200deg at 28% 18%, #ff7ad9, #ffd36e, #7affc8, #7ab8ff, #c18bff, #ff7ad9)",
+        "purpose": "Holographic foil; only on held passes (levels 2-3), the wordmark chip, the lanyard ribbon, 7-cost frames, and roster count badges."
+      },
+      {
+        "name": "foil-corner",
+        "value": "radial-gradient(90% 90% at 100% 100%, #ffd36e 15%, #ff7ad9 75%) masked by radial-gradient(130% 110% at 100% 100%, #000 18%, transparent 46%)",
+        "purpose": "Level 1: one holder."
+      },
+      {
+        "name": "foil-half",
+        "value": "foil masked by linear-gradient(160deg, transparent 18%, #000 70%)",
+        "purpose": "Level 2: two holders."
+      },
+      {
+        "name": "lobby-wash",
+        "value": "radial-gradient(120% 45% at 100% 0%, rgba(255,122,217,.30), transparent 70%), radial-gradient(110% 40% at 0% 55%, rgba(122,184,255,.24), transparent 70%), radial-gradient(120% 45% at 100% 100%, rgba(122,255,200,.32), transparent 70%), radial-gradient(90% 35% at 0% 100%, rgba(255,211,110,.28), transparent 70%), #f4effd",
+        "purpose": "Lobby panel surface."
+      }
+    ],
+    "shadows": [
+      {
+        "name": "laminate-rest",
+        "value": "0 1px 0 rgba(29,21,48,.06), 0 6px 14px -10px rgba(29,21,48,.35)",
+        "purpose": "Every pass at rest."
+      },
+      {
+        "name": "sold-out-lift",
+        "value": "0 10px 22px -12px rgba(29,21,48,.6)",
+        "purpose": "Level-3 passes and rows, with ink border."
+      },
+      {
+        "name": "punched-slot",
+        "value": "inset 0 1px 2px rgba(29,21,48,.25)",
+        "purpose": "Lanyard slot."
+      },
+      {
+        "name": "toast",
+        "value": "0 12px 30px -10px rgba(29,21,48,.6)",
+        "purpose": "Undo toast."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 3px solid #7ab8ff; outline-offset: 2px",
+        "purpose": "Focus on all controls; inset -3px on passes."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Ease-out curve for every transition and animation."
+      },
+      {
+        "name": "press",
+        "value": "transform: scale(.96), 180ms ease",
+        "purpose": "A pressed pass or chip compresses."
+      },
+      {
+        "name": "foil-sweep",
+        "value": "500ms ease",
+        "purpose": "White sheen crosses a pass when it gains a holder."
+      },
+      {
+        "name": "foil-fade",
+        "value": "opacity 400ms ease",
+        "purpose": "Foil level cross-fade."
+      },
+      {
+        "name": "stamp-in",
+        "value": "320ms ease, from rotate(-14deg) scale(1.8) to rotate(-6deg) scale(1)",
+        "purpose": "SOLD OUT stamp arrives at 3 holders."
+      },
+      {
+        "name": "hold-remove",
+        "value": "450ms linear",
+        "purpose": "Hold bar fills; removes one holder."
+      },
+      {
+        "name": "flip-rerank",
+        "value": "380ms ease (move), 300ms ease (enter: 8px rise + fade)",
+        "purpose": "Lobby rows slide to their new rank."
+      },
+      {
+        "name": "toast",
+        "value": "350ms ease",
+        "purpose": "Toast rises 24px and fades in."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet-landscape",
+        "value": "1180x820 (design target; Lobby fits without scrolling)"
+      },
+      {
+        "name": "narrow",
+        "value": "max-width: 980px"
+      },
+      {
+        "name": "stacked",
+        "value": "max-width: 760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Pass (foil levels 0-3)",
+      "kind": "card",
+      "refersTo": "pass",
+      "description": "The signature trait/champion card: laminate with a lanyard slot whose foil grows with the holder count.",
+      "html": "<button class=\"ds-pass ds-l0\"><span class=\"ds-foil\"></span><span class=\"ds-nm\">Classical</span><span class=\"ds-bp\">2 · 4 · 6</span><span class=\"ds-ct\">0<small>/7</small></span></button><button class=\"ds-pass ds-l1\"><span class=\"ds-foil\"></span><span class=\"ds-nm\">Jazz</span><span class=\"ds-bp\">2 · 3 · 4</span><span class=\"ds-ct\">1<small>/7</small></span></button><button class=\"ds-pass ds-l2\"><span class=\"ds-foil\"></span><span class=\"ds-nm\">EDM</span><span class=\"ds-bp\">2</span><span class=\"ds-ct\">2<small>/7</small></span></button><button class=\"ds-pass ds-l3\"><span class=\"ds-foil\"></span><span class=\"ds-stamp\">SOLD OUT</span><span class=\"ds-nm\">Heartsteel</span><span class=\"ds-bp\">1 · 3 · 5 · 7</span><span class=\"ds-ct\">3<small>/7</small></span></button>",
+      "css": ":host { --ground:#efeaf8; --card:#fbf9ff; --card-line:#e0d8f0; --ink:#1d1530; --ink-2:#2e2447; --ink-3:#3d3160; --muted:#675d86; --on-ink:#f6f2ff; --on-ink-muted:#b3a8d6; --pink:#ff7ad9; --gold:#ffd36e; --mint:#7affc8; --sky:#7ab8ff; --violet:#c18bff; --foil:conic-gradient(from 200deg at 28% 18%, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink)); --ease:cubic-bezier(.16,1,.3,1); font-family:'Bricolage Grotesque',system-ui,sans-serif; font-variant-numeric:tabular-nums; } .ds-pass { position:relative; isolation:isolate; overflow:hidden; display:inline-grid; grid-template-columns:1fr auto; grid-template-areas:'nm nm' 'bp ct'; width:150px; min-height:112px; padding:16px 12px 10px; margin:6px; border-radius:16px; background:var(--card); color:var(--ink); border:1.5px solid var(--card-line); box-shadow:0 1px 0 rgba(29,21,48,.06),0 6px 14px -10px rgba(29,21,48,.35); text-align:left; cursor:pointer; font:inherit; transition:transform .18s var(--ease); } .ds-pass:active { transform:scale(.96); } .ds-pass:focus-visible { outline:3px solid var(--sky); outline-offset:-3px; } .ds-pass::before { content:''; position:absolute; top:6px; left:50%; width:30px; height:6px; margin-left:-15px; border-radius:3px; background:var(--ground); box-shadow:inset 0 1px 2px rgba(29,21,48,.25); z-index:2; } .ds-foil { position:absolute; inset:0; z-index:-1; background:var(--foil); opacity:0; } .ds-l1 .ds-foil { opacity:.95; background:radial-gradient(90% 90% at 100% 100%, var(--gold) 15%, var(--pink) 75%); -webkit-mask:radial-gradient(130% 110% at 100% 100%,#000 18%,transparent 46%); mask:radial-gradient(130% 110% at 100% 100%,#000 18%,transparent 46%); } .ds-l2 .ds-foil { opacity:.95; -webkit-mask:linear-gradient(160deg,transparent 18%,#000 70%); mask:linear-gradient(160deg,transparent 18%,#000 70%); } .ds-l3 .ds-foil { opacity:1; } .ds-l3 { border-color:var(--ink); box-shadow:0 10px 22px -12px rgba(29,21,48,.6); } .ds-nm { grid-area:nm; margin-top:30px; font-weight:800; font-size:17px; letter-spacing:-.015em; } .ds-bp { grid-area:bp; align-self:end; font-size:13px; font-weight:600; color:var(--muted); } .ds-l2 .ds-bp, .ds-l3 .ds-bp { color:var(--ink-3); } .ds-ct { grid-area:ct; align-self:end; font-size:34px; font-weight:800; line-height:.9; letter-spacing:-.03em; } .ds-ct small { font-size:14px; font-weight:700; color:var(--muted); } .ds-l0 .ds-ct { color:#8a80a8; } .ds-stamp { position:absolute; top:16px; left:8px; z-index:2; font-size:12px; font-weight:800; letter-spacing:.06em; padding:3px 7px; border-radius:7px; background:var(--ink); color:var(--on-ink); border:2px solid var(--on-ink); box-shadow:0 0 0 1.5px var(--ink); transform:rotate(-6deg); animation:ds-stamp .32s var(--ease) both; } @keyframes ds-stamp { from { opacity:0; transform:rotate(-14deg) scale(1.8); } to { opacity:1; transform:rotate(-6deg) scale(1); } }"
+    },
+    {
+      "name": "Lobby Panel with Contested Rows",
+      "kind": "custom",
+      "refersTo": "lobby",
+      "description": "Light lilac panel with pastel holo wash and foil lanyard ribbon; contested items as ranked ticket-stub rows foiled by level.",
+      "html": "<div class=\"ds-lobby\"><div class=\"ds-h\">Contested <b>2</b></div><button class=\"ds-row ds-l3\"><span class=\"ds-foil\"></span><span><span class=\"ds-nm\">K/DA<small>SOLD OUT</small></span><span class=\"ds-pips\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></span></span><span class=\"ds-n\">4</span></button><button class=\"ds-row ds-l2\"><span class=\"ds-foil\"></span><span><span class=\"ds-nm\">Beach Pop</span><span class=\"ds-pips\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></span></span><span class=\"ds-n\">2</span></button></div>",
+      "css": ":host { --ground:#efeaf8; --card:#fbf9ff; --card-line:#e0d8f0; --ink:#1d1530; --ink-2:#2e2447; --ink-3:#3d3160; --muted:#675d86; --on-ink:#f6f2ff; --on-ink-muted:#b3a8d6; --pink:#ff7ad9; --gold:#ffd36e; --mint:#7affc8; --sky:#7ab8ff; --violet:#c18bff; --foil:conic-gradient(from 200deg at 28% 18%, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink)); --ease:cubic-bezier(.16,1,.3,1); font-family:'Bricolage Grotesque',system-ui,sans-serif; font-variant-numeric:tabular-nums; } .ds-lobby { width:300px; padding:12px 12px 12px 16px; position:relative; background:radial-gradient(120% 45% at 100% 0%, rgba(255,122,217,.30), transparent 70%), radial-gradient(120% 45% at 100% 100%, rgba(122,255,200,.32), transparent 70%), #f4effd; } .ds-lobby::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--foil); } .ds-h { display:flex; gap:8px; align-items:center; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:4px 0 6px; } .ds-h b { color:var(--ink); } .ds-h::after { content:''; flex:1; border-top:2px dotted rgba(29,21,48,.25); } .ds-row { position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px; width:100%; min-height:38px; margin-bottom:4px; padding:2px 0 2px 10px; border-radius:12px; background:var(--card); color:var(--ink); border:1.5px solid var(--card-line); text-align:left; font:inherit; cursor:pointer; } .ds-row:focus-visible { outline:3px solid var(--sky); outline-offset:2px; } .ds-foil { position:absolute; inset:0; z-index:-1; background:var(--foil); } .ds-l2 .ds-foil { opacity:.95; -webkit-mask:linear-gradient(160deg,transparent 18%,#000 70%); mask:linear-gradient(160deg,transparent 18%,#000 70%); } .ds-l3 { border-color:var(--ink); box-shadow:0 10px 22px -12px rgba(29,21,48,.6); } .ds-nm { font-weight:800; font-size:15px; } .ds-nm small { margin-left:6px; font-size:10px; font-weight:800; letter-spacing:.06em; padding:2px 6px; border-radius:5px; background:var(--ink); color:var(--on-ink); } .ds-pips { display:flex; gap:3px; margin-top:3px; } .ds-pips i { width:14px; height:5px; border-radius:3px; background:rgba(29,21,48,.15); } .ds-pips i.on { background:var(--ink); } .ds-n { align-self:stretch; display:grid; place-items:center; min-width:50px; border-left:2px dashed rgba(29,21,48,.35); font-size:24px; font-weight:800; letter-spacing:-.03em; }"
+    },
+    {
+      "name": "Open Lane Chip",
+      "kind": "chip",
+      "refersTo": "chip-open",
+      "description": "Lobby chip for an unclaimed trait; mint underline.",
+      "html": "<button class=\"ds-chip\">Bodyguard</button><button class=\"ds-chip\">Collab</button>",
+      "css": ":host { --ground:#efeaf8; --card:#fbf9ff; --card-line:#e0d8f0; --ink:#1d1530; --ink-2:#2e2447; --ink-3:#3d3160; --muted:#675d86; --on-ink:#f6f2ff; --on-ink-muted:#b3a8d6; --pink:#ff7ad9; --gold:#ffd36e; --mint:#7affc8; --sky:#7ab8ff; --violet:#c18bff; --foil:conic-gradient(from 200deg at 28% 18%, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink)); --ease:cubic-bezier(.16,1,.3,1); font-family:'Bricolage Grotesque',system-ui,sans-serif; font-variant-numeric:tabular-nums; } .ds-chip { display:inline-flex; align-items:center; min-height:32px; padding:0 8px; margin:2px; border-radius:9px; background:var(--card); color:var(--ink); font:700 13px 'Bricolage Grotesque',system-ui,sans-serif; border:1.5px solid var(--card-line); box-shadow:inset 0 -3px 0 var(--mint); cursor:pointer; transition:transform .15s var(--ease); } .ds-chip:active { transform:scale(.96); } .ds-chip:focus-visible { outline:3px solid var(--sky); outline-offset:2px; } .ds-chip-once { box-shadow:inset 0 -3px 0 var(--gold); }"
+    },
+    {
+      "name": "Seen Once Chip",
+      "kind": "chip",
+      "refersTo": "chip-seen-once",
+      "description": "Lobby chip for an item one opponent holds; gold underline.",
+      "html": "<button class=\"ds-chip ds-chip-once\">Hyperpop</button><button class=\"ds-chip ds-chip-once\">Jazz</button>",
+      "css": ":host { --ground:#efeaf8; --card:#fbf9ff; --card-line:#e0d8f0; --ink:#1d1530; --ink-2:#2e2447; --ink-3:#3d3160; --muted:#675d86; --on-ink:#f6f2ff; --on-ink-muted:#b3a8d6; --pink:#ff7ad9; --gold:#ffd36e; --mint:#7affc8; --sky:#7ab8ff; --violet:#c18bff; --foil:conic-gradient(from 200deg at 28% 18%, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink)); --ease:cubic-bezier(.16,1,.3,1); font-family:'Bricolage Grotesque',system-ui,sans-serif; font-variant-numeric:tabular-nums; } .ds-chip { display:inline-flex; align-items:center; min-height:32px; padding:0 8px; margin:2px; border-radius:9px; background:var(--card); color:var(--ink); font:700 13px 'Bricolage Grotesque',system-ui,sans-serif; border:1.5px solid var(--card-line); box-shadow:inset 0 -3px 0 var(--mint); cursor:pointer; transition:transform .15s var(--ease); } .ds-chip:active { transform:scale(.96); } .ds-chip:focus-visible { outline:3px solid var(--sky); outline-offset:2px; } .ds-chip-once { box-shadow:inset 0 -3px 0 var(--gold); }"
+    },
+    {
+      "name": "Header Pills",
+      "kind": "button",
+      "refersTo": "pill",
+      "description": "Ink-bar actions: ink-raised pill (Undo) and light inverted pill (New game).",
+      "html": "<div class=\"ds-bar\"><button class=\"ds-pill\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/></svg>Undo</button><button class=\"ds-pill ds-pill-light\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5\"/></svg>New game</button></div>",
+      "css": ":host { --ground:#efeaf8; --card:#fbf9ff; --card-line:#e0d8f0; --ink:#1d1530; --ink-2:#2e2447; --ink-3:#3d3160; --muted:#675d86; --on-ink:#f6f2ff; --on-ink-muted:#b3a8d6; --pink:#ff7ad9; --gold:#ffd36e; --mint:#7affc8; --sky:#7ab8ff; --violet:#c18bff; --foil:conic-gradient(from 200deg at 28% 18%, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink)); --ease:cubic-bezier(.16,1,.3,1); font-family:'Bricolage Grotesque',system-ui,sans-serif; font-variant-numeric:tabular-nums; } .ds-bar { display:flex; gap:8px; padding:12px; background:var(--ink); } .ds-pill { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border:0; border-radius:999px; background:var(--ink-2); color:var(--on-ink); font:700 15px 'Bricolage Grotesque',system-ui,sans-serif; cursor:pointer; transition:background .2s, opacity .2s; } .ds-pill:active { background:var(--ink-3); } .ds-pill:disabled { opacity:.4; cursor:default; } .ds-pill:focus-visible { outline:3px solid var(--sky); outline-offset:2px; } .ds-pill-light { background:var(--on-ink); color:var(--ink); } .ds-pill svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segment-active",
+      "description": "Mode switch on the ink header; active segment flips to stage light.",
+      "html": "<div class=\"ds-wrap\"><div class=\"ds-seg\" role=\"group\"><button aria-pressed=\"true\">Traits</button><button aria-pressed=\"false\">Champions</button><button aria-pressed=\"false\">Unique</button></div></div>",
+      "css": ":host { --ground:#efeaf8; --card:#fbf9ff; --card-line:#e0d8f0; --ink:#1d1530; --ink-2:#2e2447; --ink-3:#3d3160; --muted:#675d86; --on-ink:#f6f2ff; --on-ink-muted:#b3a8d6; --pink:#ff7ad9; --gold:#ffd36e; --mint:#7affc8; --sky:#7ab8ff; --violet:#c18bff; --foil:conic-gradient(from 200deg at 28% 18%, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink)); --ease:cubic-bezier(.16,1,.3,1); font-family:'Bricolage Grotesque',system-ui,sans-serif; font-variant-numeric:tabular-nums; } .ds-seg { display:inline-flex; padding:4px; border-radius:999px; background:var(--ink-2); } .ds-seg button { min-height:40px; padding:0 18px; border:0; border-radius:999px; background:none; color:var(--on-ink-muted); font:700 15px 'Bricolage Grotesque',system-ui,sans-serif; cursor:pointer; transition:background .25s var(--ease), color .25s; } .ds-seg button:hover { color:var(--on-ink); } .ds-seg button:focus-visible { outline:3px solid var(--sky); outline-offset:2px; } .ds-seg button[aria-pressed=true] { background:var(--on-ink); color:var(--ink); } .ds-wrap { padding:12px; background:var(--ink); }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "Ink-raised pill filter on the header; sky ring on focus.",
+      "html": "<div class=\"ds-wrap\"><label class=\"ds-search\"><svg viewBox=\"0 0 24 24\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"Find a trait or champ\"></label></div>",
+      "css": ":host { --ground:#efeaf8; --card:#fbf9ff; --card-line:#e0d8f0; --ink:#1d1530; --ink-2:#2e2447; --ink-3:#3d3160; --muted:#675d86; --on-ink:#f6f2ff; --on-ink-muted:#b3a8d6; --pink:#ff7ad9; --gold:#ffd36e; --mint:#7affc8; --sky:#7ab8ff; --violet:#c18bff; --foil:conic-gradient(from 200deg at 28% 18%, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink)); --ease:cubic-bezier(.16,1,.3,1); font-family:'Bricolage Grotesque',system-ui,sans-serif; font-variant-numeric:tabular-nums; } .ds-wrap { padding:12px; background:var(--ink); } .ds-search { display:flex; align-items:center; gap:8px; width:240px; height:44px; padding:0 14px; border-radius:999px; background:var(--ink-2); color:var(--on-ink-muted); } .ds-search:focus-within { box-shadow:0 0 0 2px var(--sky); } .ds-search input { flex:1; min-width:0; border:0; background:none; outline:none; color:var(--on-ink); font:600 15px 'Bricolage Grotesque',system-ui,sans-serif; } .ds-search input::placeholder { color:var(--on-ink-muted); } .ds-search svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }"
+    },
+    {
+      "name": "Peek Counter Strip",
+      "kind": "button",
+      "refersTo": "counter-button",
+      "description": "Tear-off strip at the bottom of the peek pass with ink minus/plus buttons.",
+      "html": "<div class=\"ds-counter\"><button aria-label=\"Minus one\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/></svg></button><div><b>3</b>of 7 opponents</div><button aria-label=\"Plus one\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\"/></svg></button></div>",
+      "css": ":host { --ground:#efeaf8; --card:#fbf9ff; --card-line:#e0d8f0; --ink:#1d1530; --ink-2:#2e2447; --ink-3:#3d3160; --muted:#675d86; --on-ink:#f6f2ff; --on-ink-muted:#b3a8d6; --pink:#ff7ad9; --gold:#ffd36e; --mint:#7affc8; --sky:#7ab8ff; --violet:#c18bff; --foil:conic-gradient(from 200deg at 28% 18%, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink)); --ease:cubic-bezier(.16,1,.3,1); font-family:'Bricolage Grotesque',system-ui,sans-serif; font-variant-numeric:tabular-nums; } .ds-counter { display:grid; grid-template-columns:56px 1fr 56px; align-items:center; gap:10px; width:300px; padding:10px 14px; border-top:2px dashed rgba(29,21,48,.35); background:rgba(251,249,255,.55); } .ds-counter button { height:52px; border:0; border-radius:12px; background:var(--ink); color:var(--on-ink); display:grid; place-items:center; cursor:pointer; } .ds-counter button:active { transform:scale(.95); } .ds-counter button:focus-visible { outline:3px solid var(--sky); outline-offset:2px; } .ds-counter div { text-align:center; font-weight:700; color:var(--ink-3); font-size:13px; } .ds-counter b { display:block; font-size:30px; line-height:1; color:var(--ink); } .ds-counter svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The All-Access Laminate",
+    "overview": "**Creative North Star: \"The All-Access Laminate\"**\n\nEvery trait and champion is a backstage pass at the Prismatic Tour. A pass nobody holds stays blank: off-white laminate on lilac card stock. As opponents claim it, holographic foil creeps in, from a gold corner to a half wash to full foil with an ink border and a SOLD OUT stamp. Contest is the only thing that earns colour, so the board reads at arm's length: blank means open, shiny means crowded.\n\nThe system is dense and touch-first, built for an iPad in landscape beside a running game. Everything sits on one screen: an ink header bar, a grid of passes, and a light lilac Lobby panel hung from a foil lanyard ribbon, where the same laminate-and-foil language ranks what is contested, seen once, and still open. Type is one heavy grotesque with tabular numerals, so counts never jitter.\n\nThe world refuses the slate stats-dashboard grid with blue accents and numbered chips. It is fan-made and must not dress as an official Riot product.",
+    "keyCharacteristics": [
+      "Lilac card-stock ground, off-white laminate passes, deep aubergine ink.",
+      "Five-colour holographic foil, used only to show how many opponents hold a pass.",
+      "A punched lanyard slot on every pass.",
+      "One family, Bricolage Grotesque, heavy for names and counts, tabular numerals throughout.",
+      "Motion that confirms a tap: a press compresses, foil sweeps, the Lobby reranks with FLIP."
+    ],
+    "rules": [
+      {
+        "name": "The Foil Is Earned Rule",
+        "body": "Foil appears only where opponents hold a pass, and its amount is set by the count: 1 holder shows a gold-to-pink corner, 2 holders a half wash, 3 or more full foil with an ink border and a SOLD OUT stamp. Never use foil as decoration on a surface with no count behind it. The only exceptions are brand marks of the world itself: the wordmark's foil chip and the Lobby's lanyard ribbon.",
+        "section": "colors"
+      },
+      {
+        "name": "The Underline Speaks Rule",
+        "body": "In the Lobby, a chip's 3px inset underline is its status: gold for Seen once, mint for Open lane. The chip surface stays laminate white.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "`font-variant-numeric: tabular-nums` is set on body and inherited everywhere. Counts change constantly; digits must not shift width.",
+        "section": "typography"
+      },
+      {
+        "name": "The Laminate, Not Glass Rule",
+        "body": "Depth comes from card stock, laminate, and punched holes. No blur, no glassmorphism; the Lobby's pastel holo wash is a flat gradient on paper.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Lanyard Slot Rule",
+        "body": "Every pass carries a punched slot centred at its top edge (30x6px, 3px radius, ground colour with an inset shadow; 40x7px on the peek pass). A pass without a slot is not a pass.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** drive foil from the holder count only: gold-to-pink corner at 1, half wash at 2, full foil with ink border and SOLD OUT stamp at 3 or more.",
+      "**Do** give every pass a punched lanyard slot in the ground colour.",
+      "**Do** set everything in Bricolage Grotesque with tabular numerals; use 800 for names and counts.",
+      "**Do** keep the Lobby in the order Contested, Seen once, Open lanes, and keep it readable at 1180x820 without scrolling.",
+      "**Do** mark chip status with the 3px underline: gold for Seen once, mint for Open lane.",
+      "**Do** give every tappable pass a full-cover hit button with a separate peek button beside it, and announce changes through the live region.",
+      "**Do** keep motion confirmatory: 0.96 press, 500ms ease-out foil sweep, FLIP rerank, all removed under reduced motion."
+    ],
+    "donts": [
+      "**Don't** put foil on a surface with no holders behind it; the wordmark chip and the lanyard ribbon are the only exceptions.",
+      "**Don't** fall back to a slate stats-dashboard grid with blue accents and numbered chips.",
+      "**Don't** use blur or glass; depth is laminate and card stock.",
+      "**Don't** present the tool as an official Riot Games product."
+    ]
+  }
+}
