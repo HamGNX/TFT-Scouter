@@ -238,7 +238,7 @@ The trait or champion card: laminate that foils up as it gets claimed.
 ### Lobby Panel
 The side panel is the lanyard, and everything on it is laminate.
 - **Surface:** lanyard lilac with four soft radial washes (pink top right, sky mid left, mint bottom right, gold bottom left), a 1.5px laminate edge, and a 5px foil ribbon running down its left edge.
-- **Order:** Contested (2 or more holders) as ranked Lobby rows, then Seen once as gold-underlined chips, then Open lanes as mint-underlined chips. Each section has an uppercase label with its count.
+- **Order:** My comp first when the player has pinned passes (rows, with a pink "N contested" tag when 2+ opponents share them; pinned passes leave the other lists and get a violet outline and foil lanyard slot on the board), then Contested (2 or more holders) as ranked Lobby rows, then Seen once as gold-underlined chips, then Open lanes as mint-underlined chips. Each section has an uppercase label with its count.
 - **Lobby row:** a laminate ticket stub. Icon or portrait, name, seven pips (14x5px, ink when held), and a 24px count behind a dashed tear line; foiled by level like a pass. Rows rerank with FLIP: moved rows slide from their old position (380ms), new rows rise 8px and fade in (300ms).
 - **Empty states:** muted text in a 1.5px dashed box.
 

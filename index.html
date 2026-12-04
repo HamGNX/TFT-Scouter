@@ -109,6 +109,8 @@
   .pass.sweep .sheen { animation: sweep .5s var(--ease); }
   @keyframes sweep { to { transform: translateX(110%); } }
   .pass.pressed { transform: scale(.96); }
+  .pass[data-mine] { outline: 3px solid var(--violet); outline-offset: 2px; }
+  .pass[data-mine]::before { background: var(--foil); box-shadow: none; width: 44px; margin-left: -22px; }
   .pass .ico { grid-area: art; width: 32px; height: 32px; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
   .pass .nm { grid-area: nm; margin-top: 8px; font-weight: 800; font-size: 17px; line-height: 1.1; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pass .bp { grid-area: bp; align-self: end; font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -184,6 +186,9 @@
   .peek-head .por img { width: 100%; height: 100%; border-radius: 11px; object-fit: cover; display: block; }
   .peek-head h2 { flex: 1; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
   .peek-head .tag { display: block; font-size: 13px; font-weight: 700; color: var(--ink-3); margin-top: 3px; }
+  .pin { display: block; width: 100%; margin-top: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-weight: 800; font-size: 13px; background: var(--card); border: 1.5px solid var(--ink); }
+  .pin[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+  .side h3 .warn { padding: 2px 7px; border-radius: 6px; background: var(--pink); color: var(--ink); letter-spacing: .04em; }
   .close { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--ink); color: var(--on-ink); flex-shrink: 0; }
   .counter { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 10px; margin: 14px -14px -14px; padding: 10px 14px; border-top: 2px dashed rgba(29,21,48,.35); background: rgba(251,249,255,.55); }
   .counter button { height: 52px; border-radius: 12px; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; }
@@ -316,7 +321,11 @@ let counts = {};
 try { counts = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { counts = {}; }
 const get = k => counts[k] || 0;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(counts)); } catch {} };
-const undoStack = []; // { key, delta } or { snapshot }
+const MINE = STORE + '_mine';
+let mine = new Set();
+try { mine = new Set(JSON.parse(localStorage.getItem(MINE)) || []); } catch {}
+const saveMine = () => { try { localStorage.setItem(MINE, JSON.stringify([...mine])); } catch {} };
+const undoStack = []; // { key, delta } or { snapshot: { counts, mine } }
 
 function change(key, delta) {
   const next = Math.max(0, Math.min(MAX, get(key) + delta));
@@ -329,7 +338,7 @@ function change(key, delta) {
 function undo() {
   const last = undoStack.pop();
   if (!last) return;
-  if (last.snapshot) { counts = last.snapshot; toast('Board restored'); }
+  if (last.snapshot) { counts = last.snapshot.counts; mine = new Set(last.snapshot.mine); saveMine(); toast('Board restored'); }
   else {
     const n = Math.max(0, Math.min(MAX, get(last.key) - last.delta));
     if (n) counts[last.key] = n; else delete counts[last.key];
@@ -338,9 +347,9 @@ function undo() {
   save(); refresh();
 }
 function newGame() {
-  if (!Object.keys(counts).length) { toast('Board is already empty'); return; }
-  undoStack.push({ snapshot: { ...counts } });
-  counts = {}; save(); refresh();
+  if (!Object.keys(counts).length && !mine.size) { toast('Board is already empty'); return; }
+  undoStack.push({ snapshot: { counts: { ...counts }, mine: [...mine] } });
+  counts = {}; mine.clear(); save(); saveMine(); refresh();
   toast('New game · board cleared', true);
 }
 
@@ -407,16 +416,17 @@ boardEl.addEventListener('keydown', e => {
 // ---------- side panel: lobby or peek ----------
 let peekKey = null;
 function lobbyHTML() {
-  const open = traits.filter(t => !t.unique && !get(t.key)).sort((a, b) => a.name.localeCompare(b.name));
-  const seen = Object.entries(counts).sort((a, b) => b[1] - a[1] || byKey[a[0]].name.localeCompare(byKey[b[0]].name));
+  const open = traits.filter(t => !t.unique && !get(t.key) && !mine.has(t.key)).sort((a, b) => a.name.localeCompare(b.name));
+  const seen = Object.entries(counts).filter(([k]) => !mine.has(k)).sort((a, b) => b[1] - a[1] || byKey[a[0]].name.localeCompare(byKey[b[0]].name));
   const contested = seen.filter(([, n]) => n >= 2), once = seen.filter(([, n]) => n === 1);
   const art = (k, x) => k[0] === 'c' ? por(x) : tIco(x);
-  return `<h3>Contested <b>${contested.length}</b></h3>
-    ${contested.length ? `<div class="rows">${contested.map(([k, n]) => {
-        const x = byKey[k];
-        return `<button class="row lam" data-peek="${k}" data-k="${k}" data-level="${level(n)}"><span class="foil"></span>${art(k, x)}
-          <span><span class="nm">${esc(x.name)}${n >= 3 ? '<small>SOLD OUT</small>' : ''}</span><span class="pips">${Array.from({ length: MAX }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span><span class="n">${n}</span></button>`;
-      }).join('')}</div>`
+  const row = (k, n) => `<button class="row lam" data-peek="${k}" data-k="${k}" data-level="${level(n)}"><span class="foil"></span>${art(k, byKey[k])}
+          <span><span class="nm">${esc(byKey[k].name)}${n >= 3 ? '<small>SOLD OUT</small>' : ''}</span><span class="pips">${Array.from({ length: MAX }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span><span class="n">${n}</span></button>`;
+  const my = [...mine].sort((a, b) => get(b) - get(a) || byKey[a].name.localeCompare(byKey[b].name));
+  const fights = my.filter(k => get(k) >= 2).length;
+  return `${my.length ? `<h3>My comp${fights ? ` <span class="warn">${fights} contested</span>` : ' <b>clear</b>'}</h3><div class="rows mine">${my.map(k => row(k, get(k))).join('')}</div>` : ''}
+    <h3>Contested <b>${contested.length}</b></h3>
+    ${contested.length ? `<div class="rows">${contested.map(([k, n]) => row(k, n)).join('')}</div>`
       : `<p class="empty">${seen.length ? 'Nobody shares a pass yet.' : 'Nothing scouted yet. Tap a pass when you spot that trait or champion on an opponent\'s board.'}</p>`}
     ${once.length ? `<h3>Seen once <b>${once.length}</b></h3><div class="chips">${once.map(([k]) => `<button class="chip once" data-peek="${k}">${art(k, byKey[k])}${esc(byKey[k].name)}</button>`).join('')}</div>` : ''}
     <h3>Open lanes <b>${open.length}</b></h3>
@@ -432,6 +442,7 @@ function peekHTML(key) {
   const head = `<section class="lam peek-pass" data-level="${level(n)}"><span class="foil"></span>
     <div class="peek-head">${key[0] === 'c' ? por(x) : tIco(x)}<h2>${esc(x.name)}<span class="tag">${kind(x)}</span></h2>
     <button class="close" data-close aria-label="Back to lobby">${icon('close')}</button></div>
+    <button class="pin" data-pin="${key}" aria-pressed="${mine.has(key)}">${mine.has(key) ? '★ In my comp · tap to remove' : '☆ Add to my comp'}</button>
     <div class="counter"><button data-step="-1" data-key="${key}" aria-label="Minus one">${icon('minus')}</button>
       <div><b>${n}</b>${n ? `of 7 opponents` : 'nobody yet'}</div>
       <button data-step="1" data-key="${key}" aria-label="Plus one">${icon('plus')}</button></div></section>`;
@@ -442,11 +453,11 @@ function peekHTML(key) {
 }
 function renderSide() {
   const side = $('#side');
-  const before = new Map([...side.querySelectorAll('.row[data-k]')].map(r => [r.dataset.k, r.getBoundingClientRect().top]));
+  const before = new Map([...side.querySelectorAll('.rows:not(.mine) .row[data-k]')].map(r => [r.dataset.k, r.getBoundingClientRect().top]));
   side.innerHTML = peekKey ? peekHTML(peekKey) : lobbyHTML();
   if (reduceMotion || peekKey) return;
   // FLIP: contested rows slide to their new rank instead of jumping
-  side.querySelectorAll('.row[data-k]').forEach(r => {
+  side.querySelectorAll('.rows:not(.mine) .row[data-k]').forEach(r => {
     const was = before.get(r.dataset.k), now = r.getBoundingClientRect().top;
     if (was === undefined) r.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
     else if (was !== now) r.animate([{ transform: `translateY(${was - now}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
@@ -454,6 +465,8 @@ function renderSide() {
 }
 function openPeek(key, scrollTop = true) { peekKey = key; renderSide(); if (scrollTop) $('#side').parentElement.scrollTop = 0; }
 document.addEventListener('click', e => {
+  const pin = e.target.closest('[data-pin]');
+  if (pin) { const k = pin.dataset.pin; mine.has(k) ? mine.delete(k) : mine.add(k); saveMine(); refresh(); return; }
   const step = e.target.closest('[data-step]');
   if (step) { change(step.dataset.key, +step.dataset.step); return; }
   if (e.target.closest('[data-close]')) { peekKey = null; renderSide(); return; }
@@ -466,6 +479,7 @@ function refresh(gainedKey) {
   document.querySelectorAll('.pass[data-key]').forEach(el => {
     const n = get(el.dataset.key);
     el.dataset.level = level(n);
+    el.toggleAttribute('data-mine', mine.has(el.dataset.key));
     el.querySelector('.ct').firstChild.nodeValue = n;
     el.querySelector('.hit').setAttribute('aria-label', `${byKey[el.dataset.key].name}, ${n} of 7. Tap to add, hold to remove.`);
   });
