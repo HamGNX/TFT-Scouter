@@ -59,24 +59,27 @@
   header {
     display: flex; align-items: center; gap: 14px;
     padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
-    background: var(--ink); color: var(--on-ink);
+    position: relative; color: var(--on-ink);
+    background: radial-gradient(60% 140% at 8% 0%, rgba(255,122,217,.30), transparent 60%), radial-gradient(50% 160% at 42% 120%, rgba(122,184,255,.22), transparent 60%), radial-gradient(45% 150% at 78% -20%, rgba(193,139,255,.30), transparent 60%), radial-gradient(40% 140% at 100% 110%, rgba(122,255,200,.16), transparent 60%), var(--ink);
   }
+  header::after { /* foil edge, like the lanyard ribbon */ content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink)); }
+  .mark .holo { background: linear-gradient(100deg, var(--pink), var(--gold) 30%, var(--mint) 55%, var(--sky) 75%, var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .mark { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; }
   .mark .foil-chip { width: 26px; height: 34px; border-radius: 6px; background: var(--foil); position: relative; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
   .mark .foil-chip::before { content: ""; position: absolute; top: 4px; left: 50%; width: 10px; height: 3px; margin-left: -5px; border-radius: 2px; background: var(--ink); }
   .mark small { display: block; font-size: 12px; font-weight: 600; color: var(--on-ink-muted); letter-spacing: .04em; }
-  .seg { display: flex; background: var(--ink-2); border-radius: 999px; padding: 4px; }
+  .seg { display: flex; background: rgba(46,36,71,.8); box-shadow: inset 0 0 0 1px rgba(193,139,255,.25); border-radius: 999px; padding: 4px; }
   .seg button { min-height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 700; color: var(--on-ink-muted); transition: background .25s var(--ease), color .25s; }
-  .seg button[aria-pressed="true"] { background: var(--on-ink); color: var(--ink); }
-  .search { display: flex; align-items: center; gap: 8px; flex: 0 1 240px; min-width: 120px; height: 44px; padding: 0 14px; border-radius: 999px; background: var(--ink-2); color: var(--on-ink-muted); }
+  .seg button[aria-pressed="true"] { background: var(--foil); color: var(--ink); font-weight: 800; box-shadow: 0 4px 14px -4px rgba(255,122,217,.6); }
+  .search { display: flex; align-items: center; gap: 8px; flex: 0 1 240px; min-width: 120px; height: 44px; padding: 0 14px; border-radius: 999px; background: rgba(46,36,71,.8); box-shadow: inset 0 0 0 1px rgba(193,139,255,.25); color: var(--on-ink-muted); }
   .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--on-ink); font-weight: 600; }
   .search input::placeholder { color: var(--on-ink-muted); }
   .search:focus-within { box-shadow: 0 0 0 2px var(--sky); }
   .actions { margin-left: auto; display: flex; gap: 8px; }
-  .pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--ink-2); font-weight: 700; color: var(--on-ink); transition: background .2s, opacity .2s; }
+  .pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: rgba(46,36,71,.8); box-shadow: inset 0 0 0 1px rgba(193,139,255,.25); font-weight: 700; color: var(--on-ink); transition: background .2s, opacity .2s; }
   .pill:active { background: var(--ink-3); }
   .pill:disabled { opacity: .4; cursor: default; }
-  .pill.light { background: var(--on-ink); color: var(--ink); }
+  .pill.light { background: linear-gradient(var(--on-ink), var(--on-ink)) padding-box, var(--foil) border-box; border: 2px solid transparent; color: var(--ink); }
 
   .stage { display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
   .board-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px 40px max(18px, env(safe-area-inset-left)); -webkit-overflow-scrolling: touch; }
@@ -259,7 +262,7 @@
 
 <div class="app">
   <header>
-    <div class="mark"><span class="foil-chip" aria-hidden="true"></span><span>Prismatic Scouter<small>TFT SET 19 · PRISMATIC TOUR</small></span></div>
+    <div class="mark"><span class="foil-chip" aria-hidden="true"></span><span><span class="holo">Prismatic</span> Scouter<small>TFT SET 19 · PRISMATIC TOUR</small></span></div>
     <div class="seg" id="mode" role="group" aria-label="What to scout">
       <button aria-pressed="true" data-mode="traits">Traits</button>
       <button aria-pressed="false" data-mode="champs">Champions</button>
