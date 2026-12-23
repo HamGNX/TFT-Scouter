@@ -8,9 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Scouter">
-<meta name="description" content="TFT Set 19 Prismatic Tour lobby scouter: tally which traits and champions your opponents are on, spot open lanes, peek breakpoints.">
+<meta name="description" content="TFT Set 19 Prismatic Tour lobby scouter: tally which traits and champions your opponents are on, see which meta comps are still open, peek breakpoints and items.">
 <title>Prismatic Scouter · TFT Set 19</title>
 <link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="icons/app-180.png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face {
@@ -31,13 +32,16 @@
     --on-ink-muted: #b3a8d6;
     --pink: #ff7ad9; --gold: #ffd36e; --mint: #7affc8; --sky: #7ab8ff; --violet: #c18bff;
     --foil: conic-gradient(from 200deg at 28% 18%, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink));
+    --rainbow: linear-gradient(90deg, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink));
+    --backstage: radial-gradient(60% 140% at 8% 0%, rgba(255,122,217,.30), transparent 60%), radial-gradient(50% 160% at 42% 120%, rgba(122,184,255,.22), transparent 60%), radial-gradient(45% 150% at 78% -20%, rgba(193,139,255,.30), transparent 60%), radial-gradient(40% 140% at 100% 110%, rgba(122,255,200,.16), transparent 60%), var(--ink);
     --cost1: #8a8fa3; --cost2: #2fa36b; --cost3: #2f7fe0; --cost4: #a14fe0; --cost5: #e39b12;
     --r: 16px;
     --ease: cubic-bezier(.16, 1, .3, 1);
     --header-h: 64px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; overscroll-behavior: none; }
   body {
     background: var(--ground);
     color: var(--ink);
@@ -49,30 +53,31 @@
   }
   ::selection { background: var(--violet); color: var(--ink); }
   button, input { font: inherit; color: inherit; }
-  button { background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+  button { background: none; border: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 10px; }
-  header :focus-visible { outline-color: var(--sky); }
+  :is(header, .toast, .fit .group-h) :focus-visible { outline-color: var(--sky); }
   svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 
   /* ---------- app shell ---------- */
-  .app { height: 100dvh; display: grid; grid-template-rows: var(--header-h) 1fr; }
+  .app { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); /* or the header can push the page wider than the window */ grid-template-rows: calc(var(--header-h) + env(safe-area-inset-top)) 1fr; }
   header {
     display: flex; align-items: center; gap: 14px;
-    padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
-    position: relative; color: var(--on-ink);
-    background: radial-gradient(60% 140% at 8% 0%, rgba(255,122,217,.30), transparent 60%), radial-gradient(50% 160% at 42% 120%, rgba(122,184,255,.22), transparent 60%), radial-gradient(45% 150% at 78% -20%, rgba(193,139,255,.30), transparent 60%), radial-gradient(40% 140% at 100% 110%, rgba(122,255,200,.16), transparent 60%), var(--ink);
+    padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+    position: relative; color: var(--on-ink); background: var(--backstage);
   }
-  header::after { /* foil edge, like the lanyard ribbon */ content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--pink), var(--gold), var(--mint), var(--sky), var(--violet), var(--pink)); }
+  header::after { /* foil edge, like the lanyard ribbon */ content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--rainbow); }
   .mark .holo { background: linear-gradient(100deg, var(--pink), var(--gold) 30%, var(--mint) 55%, var(--sky) 75%, var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .mark { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; }
   .mark .foil-chip { width: 26px; height: 34px; border-radius: 6px; background: var(--foil); position: relative; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
   .mark .foil-chip::before { content: ""; position: absolute; top: 4px; left: 50%; width: 10px; height: 3px; margin-left: -5px; border-radius: 2px; background: var(--ink); }
   .mark small { display: block; font-size: 12px; font-weight: 600; color: var(--on-ink-muted); letter-spacing: .04em; }
   .seg { display: flex; background: rgba(46,36,71,.8); box-shadow: inset 0 0 0 1px rgba(193,139,255,.25); border-radius: 999px; padding: 4px; }
-  .seg button { min-height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 700; color: var(--on-ink-muted); transition: background .25s var(--ease), color .25s; }
+  .seg button { min-height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 700; color: var(--on-ink-muted); transition: background .25s var(--ease), color .25s; }
   .seg button[aria-pressed="true"] { background: var(--foil); color: var(--ink); font-weight: 800; box-shadow: 0 4px 14px -4px rgba(255,122,217,.6); }
   .search { display: flex; align-items: center; gap: 8px; flex: 0 1 240px; min-width: 120px; height: 44px; padding: 0 14px; border-radius: 999px; background: rgba(46,36,71,.8); box-shadow: inset 0 0 0 1px rgba(193,139,255,.25); color: var(--on-ink-muted); }
-  .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--on-ink); font-weight: 600; }
+  .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--on-ink); font-weight: 600; font-size: 16px; /* smaller and iOS zooms in on focus */ text-overflow: ellipsis; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -14px; }
   .search input::placeholder { color: var(--on-ink-muted); }
   .search:focus-within { box-shadow: 0 0 0 2px var(--sky); }
   .actions { margin-left: auto; display: flex; gap: 8px; }
@@ -81,15 +86,35 @@
   .pill:disabled { opacity: .4; cursor: default; }
   .pill.light { background: linear-gradient(var(--on-ink), var(--on-ink)) padding-box, var(--foil) border-box; border: 2px solid transparent; color: var(--ink); }
 
-  .stage { display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
-  .board-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px 40px max(18px, env(safe-area-inset-left)); -webkit-overflow-scrolling: touch; }
+  .stage { display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+  .board-scroll { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .board-scroll > * { flex: none; }
 
   /* ---------- groups ---------- */
   .group-h { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 10px; }
-  .group-h:first-child { margin-top: 0; }
+  .group:first-child .group-h { margin-top: 0; }
   .group-h h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
   .group-h span { color: var(--muted); font-weight: 600; font-size: 14px; }
+  .group-h a { color: inherit; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 10px; }
+  /* Traits: 28 passes + 2 signs = 30 cells, so every trait sits on one iPad screen and nothing scrolls under a tap */
+  .fit { --rows: 6; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: minmax(90px, 1fr); gap: 8px; }
+  .board-scroll > .fit { flex: 1 0 calc(var(--rows) * 98px - 8px); min-height: 0; }
+  .fit .pass { min-height: 0; padding: 10px 12px 6px; grid-template-rows: auto max-content auto; align-content: space-between; }
+  .fit .pass .nm { margin-top: 0; }
+  .fit .pass .ct { margin-top: 0; font-size: 32px; }
+  .fit .pass .stamp { top: 12px; }
+  .fit .group, .fit .grid { display: contents; }
+  .fit .group-h { position: relative; overflow: hidden; margin: 0; padding: 10px 12px 12px; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; border-radius: var(--r); color: var(--on-ink); background: radial-gradient(100% 90% at 0% 0%, rgba(255,122,217,.5), transparent 70%), radial-gradient(90% 90% at 100% 0%, rgba(193,139,255,.4), transparent 70%), radial-gradient(90% 80% at 100% 100%, rgba(122,184,255,.4), transparent 70%), var(--ink); }
+  .fit .group-h::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--rainbow); }
+  .fit .group-h span { color: var(--on-ink-muted); font-size: 12px; line-height: 1.25; }
+  .fit:not([hidden]) ~ footer { display: none; }
+  /* Searching: every match in one run, exact names first, so the answer shows above the iPad keyboard */
+  .board-scroll[data-searching] { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); align-content: start; grid-auto-rows: max-content; gap: 10px; }
+  [data-searching] > section:not(#comps-view), [data-searching] > section:not(#comps-view) :is(.group, .grid) { display: contents; }
+  [data-searching] > section:not(#comps-view) .group-h { display: none; }
+  [data-searching] > :is(#comps-view, #nohits) { grid-column: 1 / -1; }
+  [data-searching] > #comps-view { margin-top: 10px; }
 
   /* ---------- the pass ---------- */
   .pass {
@@ -111,11 +136,11 @@
   .pass.pressed { transform: scale(.96); }
   .pass[data-mine] { outline: 3px solid var(--violet); outline-offset: 2px; }
   .pass[data-mine]::before { background: var(--foil); box-shadow: none; width: 44px; margin-left: -22px; }
-  .pass .ico { grid-area: art; width: 32px; height: 32px; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+  .pass .ico { grid-area: art; width: 28px; height: 28px; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
   .pass .nm { grid-area: nm; margin-top: 8px; font-weight: 800; font-size: 17px; line-height: 1.1; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #unique-view .pass .nm { white-space: normal; }
   .pass .bp { grid-area: bp; align-self: end; font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .pass[data-level="2"] .bp, .pass[data-level="3"] .bp { color: var(--ink-3); }
-  .pass .stamp { position: absolute; top: 16px; left: 8px; z-index: 2; pointer-events: none; visibility: hidden; font-size: 12px; font-weight: 800; letter-spacing: .06em; padding: 3px 7px; border-radius: 7px; background: var(--ink); color: var(--on-ink); border: 2px solid var(--on-ink); box-shadow: 0 0 0 1.5px var(--ink); transform: rotate(-6deg); }
+  .pass .stamp { position: absolute; top: 17px; left: 45px; z-index: 2; pointer-events: none; visibility: hidden; font-size: 10px; font-weight: 800; letter-spacing: .04em; padding: 2px 4px; border-radius: 6px; background: var(--ink); color: var(--on-ink); border: 2px solid var(--on-ink); box-shadow: 0 0 0 1.5px var(--ink); transform: rotate(-6deg); }
   .pass[data-level="3"] .stamp { visibility: visible; animation: stamp .32s var(--ease) both; }
   @keyframes stamp { from { opacity: 0; transform: rotate(-14deg) scale(1.8); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
   .pass .ct { grid-area: ct; align-self: end; margin-top: 4px; font-size: 34px; font-weight: 800; line-height: .9; letter-spacing: -.03em; }
@@ -123,26 +148,54 @@
   .pass[data-level="0"] .ct { color: #8a80a8; }
   .pass .hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
   .pass .hit:focus-visible { outline-offset: -3px; }
-  .pass .peek { position: absolute; top: 8px; right: 6px; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); z-index: 3; }
+  .pass .peek { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); z-index: 3; }
+  .pass:not([data-level="0"]) :is(.bp, .peek, .ct small) { color: var(--ink-3); }
   .pass .peek:active { background: rgba(29,21,48,.08); }
   .pass .hold { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--ink); z-index: 3; }
   .pass.holding .hold { width: 100%; transition: width .45s linear; }
-  .pass.hidden { display: none; }
 
   /* champion pass */
-  .pass.champ .stamp { top: 26px; }
-  .pass.champ .bp { white-space: pre-line; display: block; -webkit-line-clamp: none; }
+  .pass.champ { column-gap: 4px; }
+  .pass.champ .stamp { top: 44px; left: auto; right: 10px; }
+  .pass.champ .nm { white-space: normal; }
+  .pass.champ .bp { white-space: pre-line; display: block; -webkit-line-clamp: none; letter-spacing: -.025em; margin-top: 3px; }
+  .pass.champ .ct { font-size: 28px; }
+  .pass.champ .ct small { font-size: 12px; margin-left: 1px; }
   .pass.champ .por { grid-area: art; width: 48px; height: 48px; border-radius: 12px; padding: 3px; background: var(--cost-c); }
   .pass.champ .por img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; display: block; background: var(--ink-2); }
   [data-cost="1"] { --cost-c: var(--cost1); } [data-cost="2"] { --cost-c: var(--cost2); } [data-cost="3"] { --cost-c: var(--cost3); }
   [data-cost="4"] { --cost-c: var(--cost4); } [data-cost="5"] { --cost-c: var(--cost5); } [data-cost="7"] { --cost-c: var(--foil); }
 
+  /* ---------- comps: landscape tickets, tier on the stub, foiled when someone else is on them ---------- */
+  .comps { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; }
+  .comp { display: grid; grid-template-columns: 40px 1fr auto; grid-template-areas: "tier nm state" "tier sub sub" "tier team team"; column-gap: 10px; align-items: center; min-height: 104px; padding: 9px 10px 10px 0; border-radius: var(--r); text-align: left; transition: transform .18s var(--ease); }
+  .comp:active { transform: scale(.98); }
+  .comp[data-mine] { outline: 3px solid var(--violet); outline-offset: 2px; }
+  .comp[data-mine]:focus-visible { outline-color: var(--ink); }
+  .comp .tier { grid-area: tier; align-self: stretch; margin: -9px 0 -10px; border-right: 2px dashed rgba(251,249,255,.55); }
+  .tier { display: grid; place-items: center; background: var(--ink); font-size: 24px; font-weight: 800; }
+  .tier[data-tier="S"] { color: var(--gold); } .tier[data-tier="A"] { color: var(--mint); } .tier[data-tier="B"] { color: var(--sky); } .tier[data-tier="C"] { color: var(--on-ink-muted); }
+  .comp .nm { grid-area: nm; font-weight: 800; font-size: 17px; line-height: 1.15; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .comp .sub { grid-area: sub; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .comp:is([data-level="2"], [data-level="3"]) .sub { color: var(--ink-3); }
+  .comp .team { grid-area: team; display: flex; gap: 4px; margin-top: 8px; }
+  .comp .por { flex: 0 1 34px; min-width: 0; aspect-ratio: 1; border-radius: 9px; padding: 2px; }
+  .comp .por img { height: auto; /* 100% stretches the frame in Safari */ border-radius: 7px; }
+  .state { grid-area: state; display: inline-block; max-width: 170px; padding: 2px 8px; border-radius: 7px; background: var(--mint); color: var(--ink); font-size: 12px; font-weight: 800; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-level="1"] .state { background: var(--gold); } [data-level="2"] .state { background: var(--pink); } [data-level="3"] .state { background: var(--ink); color: var(--on-ink); }
+
+  /* portraits, with a foil badge for how many opponents hold it and stars for a 3-star target */
+  .por { display: block; position: relative; flex-shrink: 0; background: var(--cost-c); }
+  .por img { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--ink-2); pointer-events: none; /* or a long press opens the iPad's image menu, or picks the picture up */ }
+  .por em { position: absolute; right: -5px; top: -5px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--foil); color: var(--ink); font-style: normal; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 0 2px var(--card); }
+  .por .stars { position: absolute; left: 50%; bottom: -5px; width: 30px; height: 11px; margin-left: -15px; fill: var(--gold); stroke: var(--ink); stroke-width: 1.6; paint-order: stroke; stroke-linejoin: round; }
+
   /* ---------- side panel: the lanyard. Everything on it is a laminate pass ---------- */
   aside.side { position: relative; display: flex; flex-direction: column; min-height: 0; padding-right: env(safe-area-inset-right); color: var(--ink); border-left: 1.5px solid var(--card-line);
     background: radial-gradient(120% 45% at 100% 0%, rgba(255,122,217,.30), transparent 70%), radial-gradient(110% 40% at 0% 55%, rgba(122,184,255,.24), transparent 70%), radial-gradient(120% 45% at 100% 100%, rgba(122,255,200,.32), transparent 70%), radial-gradient(90% 35% at 0% 100%, rgba(255,211,110,.28), transparent 70%), #f4effd; }
   aside.side::before { /* the lanyard ribbon */ content: ""; position: absolute; left: -1.5px; top: 0; bottom: 0; width: 5px; background: var(--foil); z-index: 1; }
-  .side-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px 20px 16px; }
-  .side h3 { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 10px 0 5px; display: flex; align-items: center; gap: 8px; }
+  .side-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px max(12px, env(safe-area-inset-bottom)) 16px; }
+  .side h3 { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 9px 0 4px; display: flex; align-items: center; gap: 8px; }
   .side h3 b { color: var(--ink); }
   .side h3:first-child { margin-top: 2px; }
   .side h3::after { content: ""; flex: 1; height: 0; border-top: 2px dotted rgba(29,21,48,.25); }
@@ -152,30 +205,50 @@
   [data-level="1"] > .foil { opacity: .95; background: radial-gradient(90% 90% at 100% 100%, var(--gold) 15%, var(--pink) 75%); -webkit-mask: radial-gradient(130% 110% at 100% 100%, #000 18%, transparent 46%); mask: radial-gradient(130% 110% at 100% 100%, #000 18%, transparent 46%); }
   [data-level="2"] > .foil { opacity: .95; -webkit-mask: linear-gradient(160deg, transparent 18%, #000 70%); mask: linear-gradient(160deg, transparent 18%, #000 70%); }
   [data-level="3"] > .foil { opacity: 1; -webkit-mask: none; mask: none; }
+  [data-level="3"]:is(.pass, .row, .comp) > .foil { /* hologram grain, only where no long text sits on it */ background: repeating-linear-gradient(115deg, rgba(255,255,255,.3) 0 1px, transparent 1px 5px), var(--foil); }
   [data-level="3"]:is(.lam, .pass) { border-color: var(--ink); box-shadow: 0 10px 22px -12px rgba(29,21,48,.6); }
 
   .peek-pass::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 7px; margin-left: -20px; border-radius: 4px; background: var(--ground); box-shadow: inset 0 1px 2px rgba(29,21,48,.35); z-index: 2; }
   /* open lanes: blank, unclaimed passes */
   .chips { display: flex; flex-wrap: wrap; gap: 4px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px 0 5px; border-radius: 9px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 13px; border: 1.5px solid var(--card-line); box-shadow: inset 0 -3px 0 var(--mint); }
+  .chip { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 6px 0 4px; border-radius: 9px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 12.5px; letter-spacing: -.01em; border: 1.5px solid var(--card-line); box-shadow: inset 0 -3px 0 var(--mint); }
   .chip .por { width: 24px; height: 24px; border-radius: 7px; padding: 2px; background: var(--cost-c); }
   .chip .por img { width: 100%; height: 100%; border-radius: 5px; object-fit: cover; display: block; }
   .chip.once { box-shadow: inset 0 -3px 0 var(--gold); }
-  .chip .ico { width: 16px; height: 16px; flex-shrink: 0; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+  .chip .ico { width: 15px; height: 15px; flex-shrink: 0; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
   .chip:active { transform: scale(.96); }
 
-  /* contested: ticket stubs, foiled by how many players hold them */
-  .rows { display: flex; flex-direction: column; gap: 4px; }
-  .row { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px; min-height: 38px; padding: 2px 0 2px 10px; border-radius: 12px; text-align: left; width: 100%; }
+  /* ticket stubs: open comps full width, contested two up, foiled by how many players hold them */
+  .rows { display: grid; gap: 4px; }
+  .rows.duo { grid-template-columns: 1fr 1fr; }
+  .row { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; min-height: 44px; padding: 2px 0 2px 8px; border-radius: 12px; text-align: left; width: 100%; }
+  .duo .row { grid-template-columns: 24px 1fr auto; gap: 5px; min-height: 42px; padding-left: 6px; }
+  .duo .row .ico { width: 24px; height: 24px; }
+  .duo .row .por { width: 26px; height: 26px; border-radius: 8px; }
+  .duo .row .nm { font-size: 13px; letter-spacing: -.025em; line-height: 1.1; }
+  .duo .row .n { min-width: 28px; padding: 0 5px; font-size: 20px; }
   .row .ico { width: 26px; height: 26px; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; justify-self: center; }
   .row .por { width: 32px; height: 32px; border-radius: 9px; padding: 2px; background: var(--cost-c); }
   .row .por img { width: 100%; height: 100%; border-radius: 7px; object-fit: cover; display: block; }
   .row .nm { font-weight: 800; font-size: 15px; line-height: 1.15; }
-  .row .nm small { margin-left: 6px; font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 2px 6px; border-radius: 5px; background: var(--ink); color: var(--on-ink); vertical-align: 2px; }
-  .pips { display: flex; gap: 3px; margin-top: 3px; }
-  .pips i { width: 14px; height: 5px; border-radius: 3px; background: rgba(29,21,48,.15); }
-  .pips i.on { background: var(--ink); }
+  .row .nm { display: block; }
+  .row .nm + .state { display: block; width: fit-content; margin-top: 2px; font-size: 11px; line-height: 1.35; padding: 0 6px; border-radius: 5px; vertical-align: top; }
   .row .n { align-self: stretch; display: grid; place-items: center; min-width: 50px; padding: 0 10px; border-left: 2px dashed rgba(29,21,48,.35); font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+  .row .tier { min-width: 40px; border-left-color: rgba(251,249,255,.55); font-size: 20px; margin: -2px 0; }
+
+  /* my comp: every pass I need, on one laminate */
+  .my { border-radius: 14px; border-color: var(--violet); }
+  .my-name { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 8px 0; text-align: left; }
+  .my-name .tier { height: 34px; border-radius: 9px; font-size: 20px; }
+  .my-name .nm { font-weight: 800; font-size: 16px; line-height: 1.1; letter-spacing: -.015em; }
+  .my-name:focus-visible { outline-offset: -3px; }
+  .my-name small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(43px, 1fr)); /* 7 across in the 360px lanyard: every comp fits in two rows */ gap: 2px; padding: 4px; }
+  .strip button { display: grid; place-items: center; height: 46px; border-radius: 10px; }
+  .strip button:active { transform: scale(.94); }
+  .strip .por { width: 40px; height: 40px; border-radius: 11px; padding: 2.5px; }
+  .strip .por img { border-radius: 8px; }
+  .strip .ico { display: block; width: 28px; height: 28px; margin: 3.5px; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
   .empty { color: var(--muted); font-weight: 600; padding: 12px; border: 1.5px dashed rgba(29,21,48,.25); border-radius: 12px; line-height: 1.45; }
 
   /* peek: the pass turned over */
@@ -186,9 +259,10 @@
   .peek-head .por img { width: 100%; height: 100%; border-radius: 11px; object-fit: cover; display: block; }
   .peek-head h2 { flex: 1; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
   .peek-head .tag { display: block; font-size: 13px; font-weight: 700; color: var(--ink-3); margin-top: 3px; }
-  .pin { display: block; width: 100%; margin-top: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-weight: 800; font-size: 13px; background: var(--card); border: 1.5px solid var(--ink); }
+  .pin { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-weight: 800; font-size: 14px; color: var(--ink); text-decoration: none; background: var(--card); border: 1.5px solid var(--ink); }
   .pin[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
-  .side h3 .warn { padding: 2px 7px; border-radius: 6px; background: var(--pink); color: var(--ink); letter-spacing: .04em; }
+  .pin[aria-pressed="true"] svg.i { fill: var(--gold); stroke: var(--gold); }
+  .side h3 .state { letter-spacing: 0; text-transform: none; }
   .close { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--ink); color: var(--on-ink); flex-shrink: 0; }
   .counter { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 10px; margin: 14px -14px -14px; padding: 10px 14px; border-top: 2px dashed rgba(29,21,48,.35); background: rgba(251,249,255,.55); }
   .counter button { height: 52px; border-radius: 12px; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; }
@@ -198,13 +272,13 @@
   .desc { margin-top: 14px; color: var(--ink-2); font-size: 14px; line-height: 1.5; white-space: pre-line; }
   .bps { display: flex; flex-direction: column; gap: 6px; }
   .bp-row { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+  .bp-row span { white-space: pre-line; }
   .bp-row b { height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--ink); color: var(--on-ink); font-size: 14px; font-weight: 800; }
   .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
   .roster button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; border-radius: 10px; font-size: 12px; font-weight: 700; color: var(--ink-3); }
   .roster .por { width: 50px; height: 50px; border-radius: 12px; padding: 3px; background: var(--cost-c); position: relative; }
   .roster .por img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; display: block; }
-  .roster .por em { position: absolute; right: -5px; top: -5px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--foil); color: var(--ink); font-style: normal; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; box-shadow: 0 0 0 2px var(--card); }
-  .roster span { max-width: 62px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .roster .por + span { max-width: 62px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .trait-block { margin-top: 12px; padding: 12px; border-radius: 14px; }
   .trait-block > button { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; font-size: 18px; text-align: left; width: 100%; }
   .trait-block > button .ico { width: 28px; height: 28px; background: var(--ink); -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
@@ -216,37 +290,73 @@
   .trait-block h3::after { border-color: rgba(29,21,48,.3); }
   .trait-block .roster button { color: var(--ink-3); }
 
-  /* toast */
-  .toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
-    display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 700;
+  /* comp peek: who carries what */
+  .peek-head .tier { width: 52px; height: 52px; border-radius: 12px; font-size: 30px; flex-shrink: 0; }
+  .verdict { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .verdict .state { flex: 1; max-width: none; padding: 5px 10px; border-radius: 10px; font-size: 14px; white-space: normal; }
+  .verdict .pin { flex: none; width: auto; margin: 0; }
+  .unit { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; width: 100%; min-height: 52px; padding: 3px 0; text-align: left; }
+  .unit .por { width: 46px; height: 46px; border-radius: 12px; padding: 3px; }
+  .unit .por img { border-radius: 9px; }
+  .unit .nm { font-weight: 800; font-size: 15px; line-height: 1.2; }
+  .unit .nm small { margin-left: 2px; padding: 1px 6px; border-radius: 5px; background: var(--ink); color: var(--on-ink); font-size: 11px; font-weight: 800; vertical-align: 1px; }
+  .unit .items { display: block; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--ink-3); }
+
+  /* toast: over the lanyard, where it covers no pass you may want to tap */
+  .toast { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); transform: translateY(24px); opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 14px; padding: 8px 18px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 700;
     box-shadow: 0 12px 30px -10px rgba(29,21,48,.6); transition: transform .35s var(--ease), opacity .35s var(--ease); z-index: 20; }
-  .toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-  .toast button { min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--on-ink); color: var(--ink); font-weight: 800; }
-  .toast button[hidden] { display: none; }
+  .toast.show { transform: none; opacity: 1; }
+  .toast.show button { pointer-events: auto; }
+  .toast:not(.show) button { visibility: hidden; }
+  .toast button { min-height: 40px; margin-right: -10px; padding: 0 16px; border-radius: 999px; background: var(--on-ink); color: var(--ink); font-weight: 800; }
 
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  footer { margin-top: 28px; color: var(--muted); font-size: 12px; font-weight: 600; }
+  footer { padding-top: 24px; color: var(--muted); font-size: 12px; font-weight: 600; }
   footer a { color: inherit; }
 
   ::-webkit-scrollbar { width: 10px; }
   ::-webkit-scrollbar-thumb { background: #cfc5e6; border-radius: 10px; border: 3px solid var(--ground); }
   .side ::-webkit-scrollbar-thumb { border-color: transparent; background-clip: padding-box; }
 
-  /* ---------- narrower: iPad portrait, phones ---------- */
+  /* ---------- narrower: iPads under 11 inches, iPad portrait, phones ---------- */
+  @media (max-width: 1175px) {
+    .fit .pass { container-type: inline-size; }
+    .fit .pass .nm { font-size: min(17px, 13.5cqi); /* the longest, Choreographer, still fits */ }
+    .fit .pass .stamp { top: 9px; left: 42px; width: min-content; line-height: 1.05; text-align: center; /* two lines, or it covers the info button */ }
+  }
+  @media (max-width: 1060px) {
+    .mark > :last-child { display: none; } /* or the search box has no room for a word */
+  }
   @media (max-width: 980px) {
     .stage { grid-template-columns: 1fr 300px; }
-    .search { display: none; }
+    .toast { max-width: 276px; }
+    .pill .lbl { display: none; }
+    .search { flex: 1 1 120px; }
     .seg button { padding: 0 14px; }
+    .fit { --rows: 10; grid-template-columns: repeat(3, 1fr); }
+    .rows.duo { grid-template-columns: 1fr; }
+    .peek-head { gap: 8px; }
+    .peek-head h2 { font-size: 20px; }
+    .verdict { flex-wrap: wrap; }
+    .verdict .state, .verdict .pin { flex: 1 0 auto; }
   }
   @media (max-width: 760px) {
     :root { --header-h: auto; }
     .app { grid-template-rows: auto 1fr; }
     header { flex-wrap: wrap; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 10px; gap: 10px; }
+    .seg { order: 1; flex: 1 0 100%; }
+    .seg button { flex: 1; padding: 0 6px; }
     .stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
     aside.side { grid-row: 1; max-height: 42vh; border-left: 0; border-bottom: 1.5px solid var(--card-line); }
     aside.side::before { width: auto; height: 5px; right: 0; left: 0; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-    .pill .lbl { display: none; }
+    .fit { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); grid-auto-rows: auto; }
+    .board-scroll > .fit { flex: none; }
+    .fit .pass { min-height: 96px; }
+    .fit .group-h { grid-column: 1 / -1; }
+    .toast { left: 50%; right: auto; width: max-content; max-width: calc(100vw - 24px); transform: translate(-50%, 24px); }
+    .toast.show { transform: translate(-50%, 0); }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -263,17 +373,20 @@
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3 14.5 9.2 21.1 9.6 16 13.9 17.6 20.4 12 16.8 6.4 20.4 8 13.9 2.9 9.6 9.5 9.2z"/></symbol>
+  <symbol id="i-stars" viewBox="0 0 32 12"><path d="M6 1 7.3 4.2 10.8 4.5 8.1 6.7 8.9 10 6 8.2 3.1 10 3.9 6.7 1.2 4.5 4.7 4.2zM16 1 17.3 4.2 20.8 4.5 18.1 6.7 18.9 10 16 8.2 13.1 10 13.9 6.7 11.2 4.5 14.7 4.2zM26 1 27.3 4.2 30.8 4.5 28.1 6.7 28.9 10 26 8.2 23.1 10 23.9 6.7 21.2 4.5 24.7 4.2z"/></symbol>
 </svg>
 
 <div class="app">
   <header>
-    <div class="mark"><span class="foil-chip" aria-hidden="true"></span><span><span class="holo">Prismatic</span> Scouter<small>TFT SET 19 · PRISMATIC TOUR</small></span></div>
+    <div class="mark"><span class="foil-chip" aria-hidden="true"></span><span><span class="holo">Prismatic</span> Scouter<small id="patch"></small></span></div>
     <div class="seg" id="mode" role="group" aria-label="What to scout">
       <button aria-pressed="true" data-mode="traits">Traits</button>
       <button aria-pressed="false" data-mode="champs">Champions</button>
       <button aria-pressed="false" data-mode="unique">Unique</button>
+      <button aria-pressed="false" data-mode="comps">Comps</button>
     </div>
-    <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Find a trait or champ" autocomplete="off" aria-label="Filter"></label>
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="Trait, champ or comp" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Find a trait, champion or comp"><button id="clear" hidden aria-label="Clear search"><svg class="i"><use href="#i-close"/></svg></button></label>
     <div class="actions">
       <button class="pill" id="undo" disabled aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg><span class="lbl">Undo</span></button>
       <button class="pill light" id="reset" aria-label="New game"><svg class="i"><use href="#i-new"/></svg><span class="lbl">New game</span></button>
@@ -282,9 +395,11 @@
 
   <div class="stage">
     <main class="board-scroll" id="board">
-      <section id="traits-view"></section>
+      <section id="traits-view" class="fit"></section>
       <section id="champs-view" hidden></section>
       <section id="unique-view" hidden></section>
+      <section id="comps-view" hidden></section>
+      <p class="empty" id="nohits" hidden>No trait, champion or comp matches that.</p>
       <footer>Tap a pass when you see it on an opponent's board. Hold to take one back. Set 19 data via <a href="https://mobalytics.gg/tft" target="_blank" rel="noopener">mobalytics.gg</a>. Fan-made, not affiliated with Riot Games.</footer>
     </main>
     <aside class="side" aria-label="Lobby"><div class="side-scroll" id="side"></div></aside>
@@ -293,13 +408,15 @@
 <p class="sr-only" id="live" aria-live="polite"></p>
 <div class="toast" id="toast" role="status"><span id="toast-msg"></span><button id="toast-undo" hidden>Undo</button></div>
 
-<script src="data.js"></script>
+<script src="data.js?v=060593a9"></script>
 <script>
 const MAX = 7;
 const STORE = 'tftScout_set19';
 const HOLD_MS = 450;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plain = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); // letters and digits only: kda, k da and K/DA are the same search
+const findBy = names => `data-q="${names.map(plain).join('|')}"`; // the bar keeps a match inside one name
 const icon = (id, cls = 'i') => `<svg class="${cls}"><use href="#i-${id}"/></svg>`;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -310,22 +427,52 @@ const byName = Object.fromEntries(traits.map(t => [t.name, t]));
 const byKey = Object.fromEntries([...traits, ...champs].map(x => [x.key, x]));
 traits.forEach(t => t.champs = champs.filter(c => c.traits.includes(t.name)).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name)));
 
+const comps = COMPS.map(([id, name, tier, style, carries, around, units, augment]) => {
+  const carry = carries.map(c => byKey['c:' + c]);
+  const team = units.map(([c, stars, items]) => ({ ...byKey['c:' + c], stars, items, carry: carries.includes(c) }))
+    .sort((a, b) => (b.id === carries[0]) - (a.id === carries[0]) || b.carry - a.carry || (b.stars === 3) - (a.stars === 3) || b.items.length - a.items.length || b.cost - a.cost);
+  // traits the finished board turns on, most units first, then the one nearest its top breakpoint. An emblem counts as a member, and K/DA breakpoints count star levels.
+  const on = t => team.filter(u => u.traits.includes(t.name) || u.items.includes(t.name + ' Emblem'));
+  const depth = t => t.id === 'kda' ? on(t).reduce((n, u) => n + Math.max(u.stars, 2), 0) : on(t).length;
+  const active = traits.filter(t => !t.unique && depth(t) >= t.bps[0][0]).sort((a, b) => on(b).length - on(a).length || a.bps.at(-1)[0] - b.bps.at(-1)[0]);
+  const main = active.find(t => around.includes(t.name)) || active.find(t => carry.some(c => c.traits.includes(t.name))) || active[0];
+  // what the comp can't do without: its carries, its 3-star units (under their one-champion trait too), a trait two of those 3-stars share, and its main trait
+  const core = team.filter(u => u.carry || u.stars === 3), rolled = t => core.filter(u => u.stars === 3 && u.traits.includes(t.name)).length;
+  const needs = [...new Set([...core, ...core.flatMap(u => u.traits.map(n => byName[n])).filter(t => t.unique || rolled(t) > 1), main].map(x => x.key))];
+  return { id, key: 'p:' + id, name, tier, style, team, active, main, needs, augment };
+});
+comps.forEach(c => byKey[c.key] = c);
+
 const src = t => `--src:url('icons/24-${t.id}.svg')`;
 const tIco = (t, cls = 'ico') => `<span class="${cls}" style="${src(t)}" aria-hidden="true"></span>`;
-const por = c => `<span class="por" data-cost="${c.cost}"><img src="icons/champions/${c.id}.png" alt="" loading="lazy"></span>`;
+// decoded in the same frame, or every portrait blinks dark when the panel re-renders. Only the champion board, built once, loads lazily.
+const por = (c, extra = '', attr = '') => `<span class="por" data-cost="${c.cost}"><img src="icons/champions/${c.id}.png" alt="" decoding="sync"${attr}>${extra}</span>`;
+const art = x => x.key[0] === 'c' ? por(x) : tIco(x);
+const badge = k => get(k) ? `<em>${get(k)}</em>` : '';
+const unitPor = u => por(u, badge(u.key) + (u.stars === 3 ? '<svg class="stars" role="img" aria-label="3-star"><use href="#i-stars"/></svg>' : ''));
+const tierTag = (c, cls = '') => `<span class="${cls}tier" data-tier="${c.tier}">${c.tier}</span>`;
 const level = n => Math.min(n, 3);
-const bpLine = t => [...new Set(t.bps.map(b => b[0]))].join(' · ');
+const bpLine = t => { const n = t.bps.map(b => b[0]); return n.length > 5 ? `${n.slice(0, 3).join(' · ')} … ${n.at(-1)}` : n.join(' · '); };
 const kind = x => x.key[0] === 'c' ? `${x.cost}-cost champion` : x.unique ? 'Unique trait' : x.type === 'origin' ? 'Origin' : 'Class';
 
-let counts = {};
-try { counts = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { counts = {}; }
+const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+// a data refresh can drop ids and a save can be damaged, so keep only what still makes sense
+let counts = Object.fromEntries(Object.entries(read(STORE) || {}).filter(([k, n]) => byKey[k] && Number.isInteger(n) && n > 0).map(([k, n]) => [k, Math.min(n, MAX)]));
 const get = k => counts[k] || 0;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(counts)); } catch {} };
 const MINE = STORE + '_mine';
-let mine = new Set();
-try { mine = new Set(JSON.parse(localStorage.getItem(MINE)) || []); } catch {}
+let mine = new Set([].concat(read(MINE) || []).filter(k => byKey[k])); // pinned traits and champs, plus the comp they came from
 const saveMine = () => { try { localStorage.setItem(MINE, JSON.stringify([...mine])); } catch {} };
+const boardEl = $('#board');
 const undoStack = []; // { key, delta } or { snapshot: { counts, mine } }
+const snapshot = () => undoStack.push({ snapshot: { counts: { ...counts }, mine: [...mine] } });
+
+// How crowded a comp is: its most-held part, not the sum, because K/DA 2 and Ahri 2 can be the same two players.
+const contest = comp => { const on = comp.needs.reduce((a, k) => get(k) > get(a) ? k : a); return { comp, n: get(on), on: byKey[on].name }; };
+// One opponent on a comp costs it as much as one tier.
+const rank = r => 'SABC'.indexOf(r.comp.tier) + r.n;
+const verdict = ({ n, on }) => `<span class="state">${n ? `${n} on ${esc(on)}` : 'Open'}</span>`;
+const ranked = () => comps.map(contest).sort((a, b) => rank(a) - rank(b) || a.n - b.n);
 
 function change(key, delta) {
   const next = Math.max(0, Math.min(MAX, get(key) + delta));
@@ -338,7 +485,7 @@ function change(key, delta) {
 function undo() {
   const last = undoStack.pop();
   if (!last) return;
-  if (last.snapshot) { counts = last.snapshot.counts; mine = new Set(last.snapshot.mine); saveMine(); toast('Board restored'); }
+  if (last.snapshot) { counts = last.snapshot.counts; mine = new Set(last.snapshot.mine); saveMine(); toast('Undone'); }
   else {
     const n = Math.max(0, Math.min(MAX, get(last.key) - last.delta));
     if (n) counts[last.key] = n; else delete counts[last.key];
@@ -348,130 +495,195 @@ function undo() {
 }
 function newGame() {
   if (!Object.keys(counts).length && !mine.size) { toast('Board is already empty'); return; }
-  undoStack.push({ snapshot: { counts: { ...counts }, mine: [...mine] } });
-  counts = {}; mine.clear(); save(); saveMine(); refresh();
+  snapshot();
+  counts = {}; mine.clear(); peekKey = null; save(); saveMine(); refresh();
   toast('New game · board cleared', true);
 }
 
 // ---------- passes ----------
 function passHTML(x) {
   const isChamp = x.key[0] === 'c';
-  const art = isChamp ? por(x) : tIco(x);
-  const sub = isChamp ? x.traits.join('\n') : x.unique ? x.champs.map(c => c.name).join(', ') : bpLine(x);
-  return `<div class="pass${isChamp ? ' champ' : ''}" data-key="${x.key}" ${isChamp ? `data-cost="${x.cost}"` : ''} data-q="${esc((x.name + ' ' + sub).toLowerCase())}">
+  const sub = isChamp ? x.traits.join('\n') : x.unique ? x.champs[0].name : bpLine(x); // Producer has one Sona per band
+  return `<div class="pass${isChamp ? ' champ' : ''}" data-key="${x.key}" ${isChamp ? `data-cost="${x.cost}"` : ''} ${findBy([x.name, ...(x.traits || x.champs.map(c => c.name))])}>
     <span class="foil"></span><span class="sheen"></span><button class="hit"></button><span class="hold"></span>
-    ${art}<span class="stamp">SOLD OUT</span><span class="nm">${esc(x.name)}</span><span class="bp">${esc(sub)}</span><span class="ct">0<small>/7</small></span>
+    ${isChamp ? por(x, '', ' loading="lazy"') : tIco(x)}<span class="stamp">SOLD OUT</span><span class="nm">${esc(x.name)}</span><span class="bp">${esc(sub)}</span><span class="ct">0<small>/7</small></span>
     <button class="peek" data-peek="${x.key}" aria-label="Details for ${esc(x.name)}">${icon('info')}</button></div>`;
 }
+const group = (title, note, html) => `<div class="group"><div class="group-h"><h2>${title}</h2><span>${note}</span></div>${html}</div>`;
+const passGrid = list => `<div class="grid">${list.map(passHTML).join('')}</div>`;
 function build() {
+  $('#patch').textContent = `TFT SET ${SET.number} · PATCH ${SET.patch}`;
   const sort = list => list.sort((a, b) => a.name.localeCompare(b.name));
   const origins = sort(traits.filter(t => t.type === 'origin' && !t.unique));
   const classes = sort(traits.filter(t => t.type === 'class' && !t.unique));
   const uniques = sort(traits.filter(t => t.unique));
-  $('#traits-view').innerHTML =
-    `<div class="group-h"><h2>Origins</h2><span>${origins.length}</span></div><div class="grid">${origins.map(passHTML).join('')}</div>
-     <div class="group-h"><h2>Classes</h2><span>${classes.length}</span></div><div class="grid">${classes.map(passHTML).join('')}</div>
-`;
-  $('#unique-view').innerHTML = `<div class="group-h"><h2>Unique traits</h2><span>${uniques.length} one-champion traits</span></div><div class="grid">${uniques.map(passHTML).join('')}</div>`;
+  $('#traits-view').innerHTML = group('Origins', 'Tap +1, hold −1', passGrid(origins)) + group('Classes', 'Fan-made. Data: <a href="https://mobalytics.gg/tft" target="_blank" rel="noopener">mobalytics.gg</a>', passGrid(classes));
+  $('#unique-view').innerHTML = group('Unique traits', `${uniques.length} one-champion traits`, passGrid(uniques));
   $('#champs-view').innerHTML = [1, 2, 3, 4, 5, 7].map(cost => {
-    const list = champs.filter(c => c.cost === cost).sort((a, b) => a.name.localeCompare(b.name));
-    return `<div class="group-h"><h2>${cost}-cost</h2><span>${list.length}</span></div><div class="grid">${list.map(passHTML).join('')}</div>`;
+    const list = sort(champs.filter(c => c.cost === cost));
+    return group(`${cost}-cost`, list.length, passGrid(list));
   }).join('');
 }
-
-// tap = +1, hold = -1. Scrolling cancels (pointercancel), so swipes never count.
-let press = null;
-function startPress(pass) {
-  pass.classList.add('pressed', 'holding');
-  press = { pass, fired: false, timer: setTimeout(() => {
-    press.fired = true; pass.classList.remove('holding');
-    change(pass.dataset.key, -1);
-  }, HOLD_MS) };
+function compHTML({ comp, n, on }) {
+  return `<button class="comp lam" data-peek="${comp.key}" data-level="${level(n)}" ${mine.has(comp.key) ? 'data-mine' : ''} ${findBy([comp.name, comp.style, comp.main.name, comp.augment || '', ...comp.team.map(u => u.name)])}><span class="foil"></span>
+    ${tierTag(comp)}<span class="nm">${esc(comp.name)}</span>${verdict({ n, on })}
+    <span class="sub">${comp.style} · ${esc(comp.main.name)}</span><span class="team" aria-hidden="true">${comp.team.map(unitPor).join('')}</span></button>`;
 }
-function endPress(commit) {
+function renderComps() {
+  const list = ranked(), date = new Date(SET.captured).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const grid = rows => `<div class="comps">${rows.map(compHTML).join('')}</div>`;
+  $('#comps-view').innerHTML =
+    group('Comps', `Best and most open first. Tiers from <a href="https://mobalytics.gg/tft/team-comps" target="_blank" rel="noopener">mobalytics.gg</a>, patch ${SET.patch}, ${date}`, grid(list.filter(r => !r.comp.augment)))
+    + group('Augment comps', 'Only when the game offers you the augment', grid(list.filter(r => r.comp.augment)));
+}
+
+// ---------- which passes are on the board: one mode, or every match while searching ----------
+let mode = 'traits';
+function renderBoard() {
+  const q = plain($('#q').value);
+  boardEl.toggleAttribute('data-searching', !!q);
+  $('#mode').querySelectorAll('button').forEach(b => {
+    b.setAttribute('aria-pressed', !q && b.dataset.mode === mode);
+    $(`#${b.dataset.mode}-view`).hidden = !q && b.dataset.mode !== mode;
+  });
+  if (q || mode === 'comps') renderComps();
+  boardEl.querySelectorAll('[data-q]').forEach(el => { el.hidden = !el.dataset.q.includes(q); el.style.order = q && el.dataset.q.startsWith(q) ? -1 : ''; });
+  boardEl.querySelectorAll('.group').forEach(g => g.hidden = !g.querySelector('[data-q]:not([hidden])'));
+  $('#nohits').hidden = !!boardEl.querySelector('[data-q]:not([hidden])');
+  $('#clear').hidden = !$('#q').value;
+}
+
+// tap = +1, hold = -1. A finger that drifts or scrolls is not a tap: Safari ends a scroll with pointerup, not pointercancel.
+const SLOP = 14; // px
+const presses = new Map(); // pointerId → { pass, x, y, timer, fired }, so two fingers can tap at once
+const drifted = (e, press) => Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLOP;
+function endPress(id, commit) {
+  const press = presses.get(id);
   if (!press) return;
+  presses.delete(id);
   clearTimeout(press.timer);
   press.pass.classList.remove('pressed', 'holding');
   if (commit && !press.fired) change(press.pass.dataset.key, +1);
-  press = null;
 }
-const boardEl = $('#board');
 boardEl.addEventListener('pointerdown', e => {
   const pass = e.target.closest('.pass');
   if (!pass || e.target.closest('.peek')) return;
   if (e.button === 2) { change(pass.dataset.key, -1); return; }
-  if (e.button === 0) startPress(pass);
+  if (e.button !== 0) return;
+  const press = { pass, x: e.clientX, y: e.clientY, fired: false };
+  press.timer = setTimeout(() => { press.fired = true; pass.classList.remove('holding'); change(pass.dataset.key, -1); }, HOLD_MS);
+  presses.set(e.pointerId, press);
+  pass.classList.add('pressed', 'holding');
 });
-boardEl.addEventListener('pointerup', e => endPress(press && e.target.closest('.pass') === press.pass));
-boardEl.addEventListener('pointercancel', () => endPress(false));
-boardEl.addEventListener('pointerleave', e => { if (press && e.target === press.pass) endPress(false); }, true);
+document.addEventListener('pointermove', e => { const press = presses.get(e.pointerId); if (press && drifted(e, press)) endPress(e.pointerId, false); });
+document.addEventListener('pointerup', e => { const press = presses.get(e.pointerId); if (press) endPress(e.pointerId, !drifted(e, press)); });
+document.addEventListener('pointercancel', e => endPress(e.pointerId, false));
+boardEl.addEventListener('scroll', () => [...presses.keys()].forEach(id => endPress(id, false)));
 boardEl.addEventListener('contextmenu', e => { if (e.target.closest('.pass')) e.preventDefault(); });
 boardEl.addEventListener('keydown', e => {
   const pass = e.target.closest('.pass');
-  if (!pass || e.target.closest('.peek')) return;
+  if (!pass || e.target.closest('.peek') || e.repeat || e.metaKey || e.ctrlKey) return;
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); change(pass.dataset.key, +1); }
   if (['Backspace', 'Delete', '-'].includes(e.key)) { e.preventDefault(); change(pass.dataset.key, -1); }
 });
 
 // ---------- side panel: lobby or peek ----------
-let peekKey = null;
+let peekKey = null, shownKey = null;
 function lobbyHTML() {
   const open = traits.filter(t => !t.unique && !get(t.key) && !mine.has(t.key)).sort((a, b) => a.name.localeCompare(b.name));
   const seen = Object.entries(counts).filter(([k]) => !mine.has(k)).sort((a, b) => b[1] - a[1] || byKey[a[0]].name.localeCompare(byKey[b[0]].name));
   const contested = seen.filter(([, n]) => n >= 2), once = seen.filter(([, n]) => n === 1);
-  const art = (k, x) => k[0] === 'c' ? por(x) : tIco(x);
-  const row = (k, n) => `<button class="row lam" data-peek="${k}" data-k="${k}" data-level="${level(n)}"><span class="foil"></span>${art(k, byKey[k])}
-          <span><span class="nm">${esc(byKey[k].name)}${n >= 3 ? '<small>SOLD OUT</small>' : ''}</span><span class="pips">${Array.from({ length: MAX }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></span><span class="n">${n}</span></button>`;
-  const my = [...mine].sort((a, b) => get(b) - get(a) || byKey[a].name.localeCompare(byKey[b].name));
-  const fights = my.filter(k => get(k) >= 2).length;
-  return `${my.length ? `<h3>My comp${fights ? ` <span class="warn">${fights} contested</span>` : ' <b>clear</b>'}</h3><div class="rows mine">${my.map(k => row(k, get(k))).join('')}</div>` : ''}
+  const chip = (k, cls) => `<button class="chip ${cls}" data-peek="${k}">${art(byKey[k])}${esc(byKey[k].name)}</button>`;
+  return `${mine.size ? myCompHTML() : compRows('Best open comps', () => true)}
     <h3>Contested <b>${contested.length}</b></h3>
-    ${contested.length ? `<div class="rows">${contested.map(([k, n]) => row(k, n)).join('')}</div>`
-      : `<p class="empty">${seen.length ? 'Nobody shares a pass yet.' : 'Nothing scouted yet. Tap a pass when you spot that trait or champion on an opponent\'s board.'}</p>`}
-    ${once.length ? `<h3>Seen once <b>${once.length}</b></h3><div class="chips">${once.map(([k]) => `<button class="chip once" data-peek="${k}">${art(k, byKey[k])}${esc(byKey[k].name)}</button>`).join('')}</div>` : ''}
+    ${contested.length ? `<div class="rows duo">${contested.map(([k, n]) => `<button class="row lam" data-peek="${k}" data-k="${k}" data-level="${level(n)}"><span class="foil"></span>${art(byKey[k])}<span class="nm">${esc(byKey[k].name)}</span><span class="n">${n}</span></button>`).join('')}</div>`
+      : `<p class="empty">${Object.keys(counts).length ? (mine.size ? 'Nothing outside your comp is contested.' : 'Nobody shares a pass yet.') : 'Nothing scouted yet. Tap a pass when you spot that trait or champion on an opponent\'s board.'}</p>`}
+    ${once.length ? `<h3>Seen once <b>${once.length}</b></h3><div class="chips">${once.map(([k]) => chip(k, 'once')).join('')}</div>` : ''}
     <h3>Open lanes <b>${open.length}</b></h3>
-    ${open.length ? `<div class="chips">${open.map(t => `<button class="chip" data-peek="${t.key}">${tIco(t)}${esc(t.name)}</button>`).join('')}</div>`
-                  : '<p class="empty">Every trait has a holder. Look for the least foiled pass.</p>'}`;
+    ${open.length ? `<div class="chips">${open.map(t => chip(t.key, '')).join('')}</div>`
+                  : `<p class="empty">Every trait ${mine.size ? 'outside your comp ' : ''}has a holder. Look for the least foiled pass.</p>`}`;
+}
+function compRows(title, uses) { // uses: 2 for a comp built on it, 1 for one that only fields it
+  const top = ranked().filter(r => !r.comp.augment && uses(r.comp)).sort((a, b) => uses(b.comp) - uses(a.comp)).slice(0, 3);
+  return !top.length ? '' : `<h3>${title}</h3><div class="rows">${top.map(({ comp, n, on }) => `<button class="row lam" data-peek="${comp.key}" data-k="${comp.key}" data-level="${level(n)}"><span class="foil"></span>
+    ${por(comp.team[0])}<span><span class="nm">${esc(comp.name)}</span>${verdict({ n, on })}</span>${tierTag(comp, 'n ')}</button>`).join('')}</div>`;
+}
+function myCompHTML() {
+  const comp = comps.find(c => mine.has(c.key)), parts = [...mine].filter(k => k[0] !== 'p').map(k => byKey[k]);
+  // judged like its card, plus what was pinned by hand. A unit that only fills its board doesn't make it contested.
+  const added = parts.map(x => x.key).filter(k => !comp?.team.some(u => u.key === k)), now = contest({ needs: [...(comp?.needs || []), ...added] });
+  return `<h3 data-level="${level(now.n)}">My comp ${verdict(now)}</h3><div class="my lam">
+    ${comp ? `<button class="my-name" data-peek="${comp.key}">${tierTag(comp)}<span class="nm">${esc(comp.name)}<small>${comp.style}</small></span>${icon('chev')}</button>` : ''}
+    <div class="strip">${parts.map(x => `<button data-peek="${x.key}" aria-label="${esc(x.name)}, ${get(x.key)} of 7">${x.key[0] === 'c' ? por(x, badge(x.key)) : `<span class="por">${tIco(x)}${badge(x.key)}</span>`}</button>`).join('')}</div></div>`;
 }
 function bpsHTML(t) { return `<div class="bps">${t.bps.map(([n, txt]) => `<div class="bp-row"><b>${n}</b><span>${esc(txt)}</span></div>`).join('')}</div>`; }
 function rosterHTML(list) {
-  return `<div class="roster">${list.map(c => `<button data-peek="${c.key}">${por(c).replace('</span>', get(c.key) ? `<em>${get(c.key)}</em></span>` : '</span>')}<span>${esc(c.name)}</span></button>`).join('')}</div>`;
+  return `<div class="roster">${list.map(c => `<button data-peek="${c.key}">${por(c, badge(c.key))}<span>${esc(c.name)}</span></button>`).join('')}</div>`;
+}
+function compPeekHTML(comp) {
+  const { n, on } = contest(comp), playing = mine.has(comp.key);
+  const core = comp.team.filter(u => u.carry || u.items.length || u.stars === 3), rest = comp.team.filter(u => !core.includes(u));
+  return `<section class="lam peek-pass" data-level="${level(n)}"><span class="foil"></span>
+    <div class="peek-head">${tierTag(comp)}<h2>${esc(comp.name)}<span class="tag">${comp.style}</span>${comp.augment ? `<span class="tag">Augment: ${esc(comp.augment)}</span>` : ''}</h2>
+    <button class="close" data-close aria-label="Back to lobby">${icon('close')}</button></div>
+    <div class="verdict">${verdict({ n, on })}
+    <button class="pin" data-play="${comp.key}" aria-pressed="${playing}">${icon('star')}${playing ? 'Playing · drop it' : 'Play this comp'}</button></div></section>
+    <h3>Core units and items</h3>${core.map(u => `<button class="unit" data-peek="${u.key}">${unitPor(u)}<span><span class="nm">${esc(u.name)}${u.carry ? ' <small>CORE</small>' : ''}</span><span class="items">${esc(u.items.join(', ')) || 'No items listed'}</span></span></button>`).join('')}
+    ${rest.length ? `<h3>Rest of the board</h3>${rosterHTML(rest)}` : ''}
+    <h3>Traits</h3><div class="chips">${comp.active.map(t => `<button class="chip ${get(t.key) ? 'once' : ''}" data-peek="${t.key}">${tIco(t)}${esc(t.name)}${get(t.key) ? ` · ${get(t.key)}` : ''}</button>`).join('')}</div>
+    <a class="pin" href="https://mobalytics.gg/tft/comps-guide/${comp.id}" target="_blank" rel="noopener">Full guide on Mobalytics</a>`;
 }
 function peekHTML(key) {
+  if (key[0] === 'p') return compPeekHTML(byKey[key]);
   const x = byKey[key], n = get(key);
   const head = `<section class="lam peek-pass" data-level="${level(n)}"><span class="foil"></span>
-    <div class="peek-head">${key[0] === 'c' ? por(x) : tIco(x)}<h2>${esc(x.name)}<span class="tag">${kind(x)}</span></h2>
+    <div class="peek-head">${art(x)}<h2>${esc(x.name)}<span class="tag">${kind(x)}</span></h2>
     <button class="close" data-close aria-label="Back to lobby">${icon('close')}</button></div>
-    <button class="pin" data-pin="${key}" aria-pressed="${mine.has(key)}">${mine.has(key) ? '★ In my comp · tap to remove' : '☆ Add to my comp'}</button>
+    <button class="pin" data-pin="${key}" aria-pressed="${mine.has(key)}">${icon('star')}${mine.has(key) ? 'In my comp · tap to remove' : 'Add to my comp'}</button>
     <div class="counter"><button data-step="-1" data-key="${key}" aria-label="Minus one">${icon('minus')}</button>
       <div><b>${n}</b>${n ? `of 7 opponents` : 'nobody yet'}</div>
       <button data-step="1" data-key="${key}" aria-label="Plus one">${icon('plus')}</button></div></section>`;
-  if (key[0] === 't') return `${head}<p class="desc">${esc(x.desc)}</p><h3>Breakpoints</h3>${bpsHTML(x)}<h3>Champions</h3>${rosterHTML(x.champs)}`;
+  if (key[0] === 't') return `${head}<p class="desc">${esc(x.desc)}</p><h3>Breakpoints</h3>${bpsHTML(x)}<h3>Champions</h3>${rosterHTML(x.champs)}${compRows(`Best comps on ${esc(x.name)}`, c => c.needs.includes(key) + (x.unique ? c.team.some(u => u.traits.includes(x.name)) : c.active.includes(x)))}`;
   return head + x.traits.map(name => { const t = byName[name]; return `<div class="trait-block lam" data-level="${level(get(t.key))}"><span class="foil"></span>
     <button data-peek="${t.key}">${tIco(t)}<span>${esc(t.name)} <small>${get(t.key) ? `· ${get(t.key)} holding` : ''}</small></span></button>
-    ${bpsHTML(t)}<h3>Also ${esc(t.name)}</h3>${rosterHTML(t.champs.filter(c => c !== x))}</div>`; }).join('');
+    ${bpsHTML(t)}${t.champs.length > 1 ? `<h3>Also ${esc(t.name)}</h3>${rosterHTML(t.champs.filter(c => c !== x))}` : ''}</div>`; }).join('') + compRows(`Best comps with ${esc(x.name)}`, c => c.needs.includes(key) + c.team.some(u => u.key === key));
 }
 function renderSide() {
-  const side = $('#side');
-  const before = new Map([...side.querySelectorAll('.rows:not(.mine) .row[data-k]')].map(r => [r.dataset.k, r.getBoundingClientRect().top]));
+  const side = $('#side'), rows = () => [...side.querySelectorAll('.row[data-k]')];
+  const before = new Map(rows().map(r => [r.dataset.k, r.getBoundingClientRect()]));
+  const had = side.contains(document.activeElement) && document.activeElement.dataset;
   side.innerHTML = peekKey ? peekHTML(peekKey) : lobbyHTML();
+  const opener = !peekKey && boardEl.querySelector(`[data-peek="${shownKey}"]`);
+  if (shownKey !== peekKey) { side.scrollTop = 0; shownKey = peekKey; }
+  // the button under a keyboard focus was just replaced: focus its twin, the board button these details belong to, or the way back out
+  if (had) ([...side.querySelectorAll('button')].find(b => Object.keys(had).length && Object.keys(had).every(k => b.dataset[k] === had[k])) || (opener?.offsetParent ? opener : side.querySelector('button'))).focus({ preventScroll: true });
   if (reduceMotion || peekKey) return;
-  // FLIP: contested rows slide to their new rank instead of jumping
-  side.querySelectorAll('.rows:not(.mine) .row[data-k]').forEach(r => {
-    const was = before.get(r.dataset.k), now = r.getBoundingClientRect().top;
-    if (was === undefined) r.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
-    else if (was !== now) r.animate([{ transform: `translateY(${was - now}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
+  // FLIP: rows slide to their new rank instead of jumping
+  const ease = 'cubic-bezier(.16,1,.3,1)';
+  rows().forEach(r => {
+    const was = before.get(r.dataset.k), now = r.getBoundingClientRect();
+    if (!was) r.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: ease });
+    else if (was.top !== now.top || was.left !== now.left) r.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px)` }, { transform: 'none' }], { duration: 380, easing: ease });
   });
 }
-function openPeek(key, scrollTop = true) { peekKey = key; renderSide(); if (scrollTop) $('#side').parentElement.scrollTop = 0; }
+function play(comp) {
+  snapshot();
+  const drop = mine.has(comp.key);
+  mine = new Set(drop ? [] : [comp.key, comp.main.key, ...comp.needs, ...comp.team.map(u => u.key)]);
+  if (!drop) peekKey = null;
+  saveMine(); refresh();
+  toast(drop ? `Dropped ${comp.name}` : `Playing ${comp.name}`, true);
+}
 document.addEventListener('click', e => {
   const pin = e.target.closest('[data-pin]');
-  if (pin) { const k = pin.dataset.pin; mine.has(k) ? mine.delete(k) : mine.add(k); saveMine(); refresh(); return; }
+  if (pin) { snapshot(); const k = pin.dataset.pin; mine.has(k) ? mine.delete(k) : mine.add(k); saveMine(); refresh(); return; }
+  const comp = e.target.closest('[data-play]');
+  if (comp) { play(byKey[comp.dataset.play]); return; }
   const step = e.target.closest('[data-step]');
   if (step) { change(step.dataset.key, +step.dataset.step); return; }
   if (e.target.closest('[data-close]')) { peekKey = null; renderSide(); return; }
   const p = e.target.closest('[data-peek]');
-  if (p) openPeek(p.dataset.peek);
+  if (p) { peekKey = p.dataset.peek; renderSide(); if (!e.detail) $('#side [data-close]').focus(); } // no detail: a keyboard opened it, so take the focus along
 });
 
 // ---------- refresh ----------
@@ -488,9 +700,11 @@ function refresh(gainedKey) {
     if (el) { el.classList.remove('sweep'); void el.offsetWidth; el.classList.add('sweep'); }
   }
   $('#undo').disabled = !undoStack.length;
+  $('#toast-undo').hidden = true; // it would undo this change, not the one its toast names
+  if (!$('#comps-view').hidden) renderBoard();
   renderSide();
 }
-boardEl.addEventListener('animationend', e => e.target.closest('.pass')?.classList.remove('sweep'));
+boardEl.addEventListener('animationend', e => { if (e.animationName === 'sweep') e.target.closest('.pass').classList.remove('sweep'); });
 
 // ---------- toast ----------
 let toastTimer;
@@ -501,24 +715,23 @@ function toast(msg, withUndo = false) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => $('#toast').classList.remove('show'), withUndo ? 5000 : 1800);
 }
-$('#toast-undo').onclick = () => { undo(); $('#toast').classList.remove('show'); };
+$('#toast-undo').onclick = undo;
 
 // ---------- header controls ----------
 $('#undo').onclick = undo;
 $('#reset').onclick = newGame;
 $('#mode').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  $('#mode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  ['traits', 'champs', 'unique'].forEach(m => $(`#${m}-view`).hidden = b.dataset.mode !== m);
-  boardEl.scrollTop = 0;
+  mode = b.dataset.mode; $('#q').value = '';
+  renderBoard(); boardEl.scrollTop = 0;
 });
-$('#q').addEventListener('input', e => {
-  const q = e.target.value.trim().toLowerCase();
-  document.querySelectorAll('.pass').forEach(el => el.classList.toggle('hidden', !!q && !el.dataset.q.includes(q)));
-});
+$('#q').addEventListener('input', () => { renderBoard(); boardEl.scrollTop = 0; });
+$('#clear').onclick = e => { $('#q').value = ''; renderBoard(); boardEl.scrollTop = 0; if (!e.detail) $('#q').focus(); }; // Safari on iPad draws no clear button of its own
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); // drops the iPad keyboard off the results
 document.addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'z' && e.target.id !== 'q') { e.preventDefault(); undo(); }
   if (e.key === 'Escape' && peekKey) { peekKey = null; renderSide(); }
+  if (e.key === 'Enter' && e.repeat && e.target.closest('button')) e.preventDefault(); // a held key is one press
 });
 
 // keep the iPad screen awake while the scouter is open mid-game
@@ -527,7 +740,7 @@ async function keepAwake() {
   if (!('wakeLock' in navigator) || wakeLock || document.visibilityState !== 'visible') return;
   try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } catch {}
 }
-document.addEventListener('pointerdown', keepAwake, { passive: true });
+document.addEventListener('pointerup', keepAwake); // not pointerdown: that is no user gesture yet, and a Home Screen app refuses the lock
 document.addEventListener('visibilitychange', keepAwake);
 
 build();
